@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: do-keno
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: echo "Không cần cài thư viện"
+    startCommand: node server.js
+    healthCheckPath: /api/latest

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ff4a2e"/><stop offset=".7" stop-color="#d7141e"/><stop offset="1" stop-color="#9e0a12"/></radialGradient>
+    <linearGradient id="gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff5b0"/><stop offset=".45" stop-color="#ffc629"/><stop offset="1" stop-color="#d98a00"/></linearGradient>
+    <linearGradient id="hat" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3b2f"/><stop offset="1" stop-color="#b3000e"/></linearGradient>
+    <linearGradient id="robe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f22a20"/><stop offset="1" stop-color="#a8000d"/></linearGradient>
+    <radialGradient id="skin" cx="45%" cy="38%" r="65%"><stop offset="0" stop-color="#fff1e2"/><stop offset="1" stop-color="#f7cfa8"/></radialGradient>
+    <clipPath id="c"><circle cx="100" cy="100" r="92"/></clipPath>
+  </defs>
+
+  <!-- nền tròn đỏ viền vàng -->
+  <circle cx="100" cy="100" r="98" fill="url(#gold)"/>
+  <circle cx="100" cy="100" r="92" fill="url(#bg)"/>
+  <g clip-path="url(#c)">
+    <g fill="#ffb347" opacity=".16">
+      <path d="M100 100 60 0h20z"/><path d="M100 100 120 0h20z"/><path d="M100 100 0 40v20z"/><path d="M100 100 200 40v20z"/>
+      <path d="M100 100 0 110v20z"/><path d="M100 100 200 110v20z"/>
+    </g>
+    <!-- áo đỏ hoa văn vàng -->
+    <path d="M24 200c0-44 32-68 76-68s76 24 76 68z" fill="url(#robe)"/>
+    <path d="M62 140q38 30 76 0" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+    <g fill="none" stroke="#ffcf4a" stroke-width="2.5" opacity=".85">
+      <path d="M44 170q8-8 16 0t16 0"/><path d="M124 170q8-8 16 0t16 0"/>
+      <circle cx="52" cy="188" r="6"/><circle cx="148" cy="188" r="6"/>
+    </g>
+  </g>
+
+  <!-- tai -->
+  <ellipse cx="62" cy="100" rx="7" ry="11" fill="#f2c39a"/><ellipse cx="138" cy="100" rx="7" ry="11" fill="#f2c39a"/>
+  <!-- mặt -->
+  <ellipse cx="100" cy="98" rx="37" ry="36" fill="url(#skin)"/>
+  <!-- má hồng -->
+  <ellipse cx="78" cy="106" rx="8" ry="5" fill="#ff8a8a" opacity=".5"/><ellipse cx="122" cy="106" rx="8" ry="5" fill="#ff8a8a" opacity=".5"/>
+  <!-- lông mày rậm -->
+  <path d="M74 84q10-7 20-2M106 82q10-5 20 2" fill="none" stroke="#1a0d06" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- mắt cười -->
+  <path d="M78 95q7-7 14 0M108 95q7-7 14 0" fill="none" stroke="#1a0d06" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- mũi -->
+  <ellipse cx="100" cy="104" rx="6" ry="5" fill="#f0b48a"/>
+  <!-- miệng -->
+  <path d="M92 116q8 7 16 0" fill="#c4232b" stroke="#8a0f15" stroke-width="1.5"/>
+  <!-- râu dài rủ xuống -->
+  <path d="M97 112c-10-2-18 2-24 10-5 7-8 16-7 26 3-9 7-16 13-21 5-4 11-7 18-10z" fill="#1a0d06"/>
+  <path d="M103 112c10-2 18 2 24 10 5 7 8 16 7 26-3-9-7-16-13-21-5-4-11-7-18-10z" fill="#1a0d06"/>
+  <!-- chòm râu cằm dài -->
+  <path d="M92 124q8 4 16 0l-3 30q-5 8-10 0z" fill="#1a0d06"/>
+
+  <!-- mũ đỏ viền vàng -->
+  <path d="M60 74c0-28 18-42 40-42s40 14 40 42z" fill="url(#hat)" stroke="#ffd34d" stroke-width="3"/>
+  <path d="M70 66q30-16 60 0" fill="none" stroke="#ffd34d" stroke-width="2" opacity=".7"/>
+  <path d="M60 70h80v10H60z" fill="url(#gold)"/>
+  <path d="M60 75h80" stroke="#b36b00" stroke-width="1" opacity=".5"/>
+  <!-- vương miện trước mũ -->
+  <path d="M76 58l8-14 8 10 8-16 8 16 8-10 8 14z" fill="url(#gold)" stroke="#b36b00" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="100" cy="56" r="6" fill="#1e9b5a" stroke="#fff3a8" stroke-width="2"/>
+  <circle cx="84" cy="62" r="3" fill="#d7141e"/><circle cx="116" cy="62" r="3" fill="#d7141e"/>
+  <circle cx="100" cy="35" r="4" fill="url(#gold)"/>
+  <!-- cánh mũ vàng -->
+  <g fill="url(#gold)" stroke="#b36b00" stroke-width="1.5">
+    <path d="M60 70q-14-8-34-6-6 1-4 6 2 5 8 5 18 0 30 1z"/>
+    <path d="M140 70q14-8 34-6 6 1 4 6-2 5-8 5-18 0-30 1z"/>
+  </g>
+  <circle cx="26" cy="69" r="3.5" fill="#d7141e"/><circle cx="174" cy="69" r="3.5" fill="#d7141e"/>
+
+  <!-- nén vàng -->
+  <g transform="translate(100 168)">
+    <path d="M-38-8q38 10 76 0l-8 20q-30 8-60 0z" fill="url(#gold)" stroke="#b36b00" stroke-width="2"/>
+    <ellipse cx="0" cy="-10" rx="16" ry="11" fill="url(#gold)" stroke="#b36b00" stroke-width="2"/>
+    <ellipse cx="-4" cy="-14" rx="6" ry="3" fill="#fff" opacity=".6"/>
+    <ellipse cx="-40" cy="2" rx="11" ry="9" fill="#f2c39a"/><ellipse cx="40" cy="2" rx="11" ry="9" fill="#f2c39a"/>
+  </g>
+</svg>

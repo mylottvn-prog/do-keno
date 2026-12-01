@@ -1,0 +1,13 @@
+{
+  "name": "do-keno",
+  "version": "1.0.0",
+  "description": "Dò kết quả Keno - đối chiếu bộ số với kết quả từ vietlott.vn",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

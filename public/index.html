@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d7141e">
+<title>Dò kết quả Keno</title>
+<link rel="icon" type="image/svg+xml" href="/than-tai.svg">
+<style>
+  :root{
+    --bg:#fff8f3; --card:#fff; --ink:#2b1a14; --muted:#7d6a63; --line:#f4ddd2;
+    --red:#d7141e; --orange:#ff7a1a; --grad:linear-gradient(120deg,#c8101c 0%,#e8341c 50%,#ff7a1a 100%);
+    --accent:#e0261b; --accent-soft:#fff0e8; --win:#1b7a3d; --win-soft:#e7f6ec; --lose:#b3a7a1;
+    --ball:#fff0e6; --hit:#d7141e; --pending:#9a5b00; --pending-soft:#fff6e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--grad);color:#fff;padding:10px 20px;position:sticky;top:0;z-index:5;box-shadow:0 2px 14px rgba(200,16,28,.3)}
+  header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;margin:0;letter-spacing:.2px;line-height:1.15}
+  h1 small{display:block;font-weight:400;color:#ffe3d4;font-size:12px}
+  .brand img{border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.2);background:#fff}
+  .hero{background:radial-gradient(700px 360px at 85% 20%,#ffe0c9 0,transparent 70%),radial-gradient(500px 300px at 0% 100%,#ffe8e3 0,transparent 70%),#fff;color:var(--ink);padding:30px 20px 54px;overflow:hidden;border-bottom:4px solid transparent;border-image:var(--grad) 1}
+  .hero-in{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--red);background:#fff0ea;border:1px solid #ffd2c2;padding:4px 10px;border-radius:999px;font-weight:600}
+  .hero-h{font-size:34px;line-height:1.15;margin:14px 0 10px;letter-spacing:-.3px;color:var(--red)}
+  .hero-h span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lucky{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font-weight:700;color:#b5000f;background:linear-gradient(90deg,#fff3c4,#ffe08a);border:1px solid #f5c542;padding:6px 14px 6px 6px;border-radius:999px;font-size:14px}
+  .lucky img{width:30px;height:30px}
+  .hero p{color:var(--muted);max-width:480px;margin:0 0 16px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#fff;border:1px solid #ffd2c2;color:var(--ink);padding:6px 12px;border-radius:999px;box-shadow:0 2px 6px rgba(224,38,27,.06)}
+  .chip svg{width:16px;height:16px;color:var(--accent)}
+  .hero-art{position:relative;justify-self:end;width:100%;max-width:460px}
+  .hero-img{width:100%;filter:drop-shadow(0 10px 24px rgba(200,16,28,.18))}
+  .hero-tt{position:absolute;left:-36px;bottom:-26px;width:150px;filter:drop-shadow(0 8px 18px rgba(160,10,20,.35));animation:bob 3.5s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+  main.wrap{margin-top:-30px;position:relative}
+  .h2i{display:flex;align-items:center;gap:10px}
+  .step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--grad);box-shadow:0 2px 6px rgba(224,38,27,.3);color:#fff;font-size:14px;font-weight:700;flex:none}
+  section.card{box-shadow:0 1px 2px rgba(200,16,28,.04),0 10px 28px rgba(200,60,20,.08);border-top:3px solid var(--orange) !important}
+  .stat{position:relative}
+  .stat .ic{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+  .stat .ic svg{width:18px;height:18px}
+  .stat .ic.g{background:var(--win-soft);color:var(--win)}
+  .stat .ic.r{background:#fdecec;color:#b42318}
+  .empty{text-align:center;padding:10px 0 4px;color:var(--muted)}
+  .empty img{width:110px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 30px}
+  footer img{width:22px;vertical-align:middle;margin-right:6px;opacity:.8}
+  @media (max-width:760px){.hero-in{grid-template-columns:1fr}.hero-art{justify-self:center;max-width:320px}.hero-tt{width:110px;left:-10px}.hero-h{font-size:26px}}
+  .wrap{max-width:1100px;margin:0 auto}
+  main{padding:20px}
+  .live{display:flex;align-items:center;gap:10px;font-size:13px;color:#fff;flex-wrap:wrap}
+  .live .dot{width:8px;height:8px;border-radius:50%;background:#fff36b;box-shadow:0 0 0 0 #3ddc84;animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.6)}70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+  .live .mini{display:flex;gap:3px;flex-wrap:wrap;max-width:520px}
+  .live .mini span{background:rgba(255,255,255,.2);font-weight:600;border-radius:4px;padding:0 4px;font-variant-numeric:tabular-nums;font-size:12px}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+  h2{font-size:16px;margin:0 0 12px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+  button:hover{border-color:var(--orange);color:var(--accent)}
+  button.primary{background:var(--grad);border:none;color:#fff;font-weight:700;padding:11px 24px;box-shadow:0 4px 14px rgba(224,38,27,.3)}
+  button.primary:hover{color:#fff}
+  button.primary:hover{filter:brightness(1.05)}
+  button.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  button:disabled{opacity:.5;cursor:default}
+  input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .tickets{display:flex;flex-direction:column;gap:8px}
+  .ticket{display:grid;grid-template-columns:36px 1fr 90px 130px auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px}
+  .ticket .idx{font-weight:700;color:var(--muted);text-align:center}
+  .ticket .nums{display:flex;flex-wrap:wrap;gap:4px;min-height:34px;align-items:center;cursor:pointer;padding:3px 6px;border:1px dashed var(--line);border-radius:8px}
+  .ticket .nums:hover{border-color:var(--accent)}
+  .ticket .nums .ph{color:var(--lose);font-size:13px}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+  .tag.bad{background:#fdecec;color:#b42318}
+  .ball{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ball);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+  .ball.hit{background:var(--grad);color:#fff;box-shadow:0 1px 4px rgba(215,20,30,.35)}
+  .ball.sel{background:var(--red);color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+  label.f input{width:160px;font-size:16px;font-variant-numeric:tabular-nums}
+  .err{color:#b42318;font-size:14px;margin-top:8px;min-height:1em}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat .k{padding-right:34px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .pos{color:var(--win)} .neg{color:#b42318}
+  .draw{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden;background:#fff}
+  .draw > .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#fff7f2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .draw > .hd b{font-size:16px}
+  .draw.pending > .hd{background:var(--pending-soft)}
+  .draw.won{border-color:#9fd8b1}
+  .draw.won > .hd{background:var(--win-soft)}
+  .draw .res{display:flex;flex-wrap:wrap;gap:4px;padding:12px 14px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 14px;border-top:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;background:#fffaf7}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  th.num{text-align:right}
+  td .balls{display:flex;flex-wrap:wrap;gap:3px}
+  td .balls .ball{width:26px;height:26px;font-size:12px}
+  .prize-win{color:var(--win);font-weight:700}
+  .prize-none{color:var(--lose)}
+  .status{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+  .status.drawn{background:#f6eeea;color:#7d6a63}
+  .status.pending{background:#fff1b8;color:var(--pending)}
+  .status.won{background:#d1f2dc;color:var(--win)}
+  .status.missing{background:#eee;color:#555}
+  details summary{cursor:pointer;font-weight:600}
+  .paytable{min-width:720px;border:1px solid var(--line);border-radius:10px;overflow:hidden;border-collapse:separate;border-spacing:0}
+  .paytable td,.paytable th{padding:7px 8px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px;border-top:1px solid var(--line);border-left:1px solid var(--line);text-transform:none;letter-spacing:0}
+  .paytable tr > :first-child{border-left:none}
+  .paytable thead tr:first-child th{border-top:none}
+  .paytable .cap{background:var(--grad);color:#fff;font-size:13px;font-weight:700}
+  .paytable .lvl{background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px}
+  .paytable .rowcap{background:var(--red);color:#fff;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;width:34px}
+  .paytable .m{background:#fff0e8;color:var(--red);font-weight:700;width:44px}
+  .paytable td.v{font-weight:600;color:var(--ink)}
+  .paytable td.big{color:var(--red);font-weight:700}
+  .paytable td.z{background:#fffaf7}
+  .pt-src{font-size:13px;margin:12px 0 10px;padding:8px 12px;border-radius:8px;background:var(--win-soft);color:var(--win)}
+  .pt-src.warn{background:#fff8db;color:var(--pending)}
+  .pt-src a{color:inherit}
+  /* picker */
+  dialog{border:none;border-radius:14px;padding:0;max-width:560px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(20,18,15,.45)}
+  .pk-hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .pk-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;padding:16px 18px}
+  .pk-grid button{padding:0;height:38px;border-radius:50%;font-weight:600;font-variant-numeric:tabular-nums}
+  .pk-grid button.on{background:var(--grad);border-color:var(--red);color:#fff}
+  .pk-ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .filters button.on{background:var(--red);color:#fff;border-color:var(--red)}
+  @media (max-width:760px){
+    .grid2,.stats{grid-template-columns:1fr 1fr}
+    th,td{padding:6px 8px}
+  }
+  /* ===== Live ===== */
+  .live-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .live-hd h2{margin:0}
+  .live-hd a{color:var(--accent);font-weight:600;font-size:14px;text-decoration:none}
+  .onair{display:inline-flex;align-items:center;gap:6px;background:#e3001b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.8px;padding:3px 10px;border-radius:6px}
+  .onair i{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+  .onair.off{background:#9b8f8a}
+  .onair.off i{animation:none;opacity:.6}
+  @keyframes blink{50%{opacity:.2}}
+  .live-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);gap:16px}
+  .player{position:relative;aspect-ratio:16/9;background:#140a08;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(120,10,10,.25);outline:3px solid transparent;background-clip:padding-box}
+  .player::before{content:"";position:absolute;inset:-3px;border-radius:14px;background:var(--grad);z-index:-1}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .side{display:flex;flex-direction:column;gap:12px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+  .box .t{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600;display:flex;justify-content:space-between}
+  .count{font-size:44px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0}
+  .count.drawing{font-size:24px;animation:blink 1s infinite;padding:10px 0}
+  .bar{height:6px;border-radius:99px;background:#fde3d8;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--grad);width:0;transition:width 1s linear}
+  .lres{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0 6px}
+  .lres .ball{width:100%;height:auto;aspect-ratio:1;font-size:12px}
+  .lres .ball.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes pop{0%{transform:scale(0) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+  .lmeta{display:flex;gap:6px;flex-wrap:wrap}
+  .lmeta span{font-size:12px;background:#fff0e8;color:var(--accent);border-radius:999px;padding:2px 8px;font-weight:600}
+  .mine-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}
+  .mine-row:first-of-type{border-top:none}
+  .toast{position:fixed;right:20px;bottom:20px;z-index:20;background:var(--grad);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(200,16,28,.35);font-weight:600;display:flex;gap:10px;align-items:center;transform:translateY(140%);transition:transform .4s}
+  .toast.show{transform:none}
+  .toast img{width:36px}
+  @media (max-width:900px){.live-grid{grid-template-columns:1fr}}
+  /* ===== Thần Tài chúc mừng ===== */
+  .cele{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+    background:radial-gradient(circle at 50% 45%,rgba(255,190,60,.35),rgba(150,0,10,.55) 60%,rgba(60,0,0,.7));animation:celeIn .35s ease both}
+  .cele.out{animation:celeOut .5s ease both}
+  @keyframes celeIn{from{opacity:0}}
+  @keyframes celeOut{to{opacity:0}}
+  .cele .rays{position:absolute;width:900px;height:900px;left:50%;top:45%;margin:-450px 0 0 -450px;border-radius:50%;
+    background:repeating-conic-gradient(rgba(255,215,90,.35) 0 8deg,transparent 8deg 20deg);
+    -webkit-mask:radial-gradient(circle,#000 0,transparent 65%);mask:radial-gradient(circle,#000 0,transparent 65%);animation:spinR 14s linear infinite}
+  @keyframes spinR{to{transform:rotate(360deg)}}
+  .cele .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .cele .god{width:min(240px,52vw);filter:drop-shadow(0 16px 30px rgba(90,0,0,.5));animation:godFly 1.1s cubic-bezier(.2,1.3,.4,1) both, godBob 2.4s ease-in-out 1.1s infinite}
+  @keyframes godFly{0%{transform:translateY(80vh) scale(.2) rotate(-30deg);opacity:0}60%{opacity:1}100%{transform:none}}
+  @keyframes godBob{50%{transform:translateY(-10px) rotate(3deg)}}
+  .cele .banner{margin-top:-14px;background:linear-gradient(180deg,#e8141e,#a8000d);border:3px solid #ffd34d;border-radius:18px;padding:14px 28px 16px;
+    box-shadow:0 14px 40px rgba(80,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.15);animation:banIn .6s cubic-bezier(.2,1.4,.4,1) .7s both}
+  @keyframes banIn{from{transform:scale(.3);opacity:0}}
+  .cele .t1{font-size:clamp(20px,4vw,30px);font-weight:900;letter-spacing:1px;color:#ffe27a;text-shadow:0 2px 0 #8a0008;text-transform:uppercase}
+  .cele .amt{font-size:clamp(30px,7vw,54px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#fffbe0,#ffd34d 45%,#f0a000);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a0006)}
+  .cele .sub{color:#fff;font-size:15px;margin-top:2px}
+  .cele .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:13px}
+  .fx{position:absolute;top:-60px;pointer-events:none;will-change:transform}
+  .fx.coin{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b8,#ffcf33 45%,#d48a00);
+    border:2px solid #c07a00;box-shadow:inset 0 0 0 4px rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font:900 15px/1 system-ui;color:#a86400}
+  .fx.ingot{width:46px;height:28px}
+  .fx.conf{width:9px;height:15px;border-radius:2px}
+  @keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot))}}
+  @keyframes flip{50%{transform:rotateY(180deg)}}
+  .fx.coin span{animation:flip .8s linear infinite}
+  .tt-mini{width:34px;height:34px;vertical-align:middle;margin-right:6px;animation:miniFly .8s cubic-bezier(.2,1.5,.4,1) both, miniBob 2.2s ease-in-out .8s infinite}
+  @keyframes miniFly{from{transform:translate(-40px,30px) scale(0) rotate(-40deg);opacity:0}}
+  @keyframes miniBob{50%{transform:translateY(-3px) rotate(-4deg)}}
+  .draw.won{position:relative}
+  .draw.won::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:12px;
+    background:linear-gradient(110deg,transparent 30%,rgba(255,220,120,.45) 50%,transparent 70%) -150% 0/60% 100% no-repeat;animation:shine 2.8s ease-in-out .3s 2}
+  @keyframes shine{to{background-position:250% 0}}
+  .bigwin{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#7a0006;background:linear-gradient(90deg,#ffe27a,#ffc629);padding:2px 8px;border-radius:999px;vertical-align:middle}
+  @media (prefers-reduced-motion:reduce){.fx,.cele .rays{display:none}.cele .god,.tt-mini{animation:none}}
+  /* ===== PC & Mobile ===== */
+  .m-only{display:none}
+  .play-grid{display:block}
+  /* PC màn hình rộng: 2 cột cho Bộ số + Chọn kỳ */
+  @media (min-width:1200px){
+    .wrap{max-width:1240px}
+    .play-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+    .play-grid > section.card{margin-bottom:18px}
+    #secRange{position:sticky;top:84px}
+    #secRange label.f input{width:100%}
+    .range-row{display:grid !important;grid-template-columns:1fr 1fr;gap:10px}
+    .range-row #rangeInfo{grid-column:1/-1;padding:0 !important}
+    .ticket{grid-template-columns:30px 1fr 74px 120px auto}
+  }
+  /* ===== Mobile (≤ 768px) ===== */
+  @media (max-width:768px){
+    body{font-size:14px;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+    .m-only{display:block}
+    .tabbar.m-only{display:grid}
+    header{padding:8px 12px}
+    header .wrap{gap:6px}
+    .brand img{width:34px;height:34px}
+    h1{font-size:18px}
+    h1 small{display:none}
+    .live{width:100%;flex-wrap:nowrap;gap:8px;font-size:12px}
+    .live > span:nth-child(2){white-space:nowrap}
+    .live .mini{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:none;min-width:0;flex:1}
+    .live .mini span{flex:none}
+    .live .dot{flex:none}
+    .live .mini::-webkit-scrollbar{display:none}
+    .hero{display:none}
+    main.wrap{margin-top:0;padding:12px}
+    section.card{padding:14px;border-radius:14px;margin-bottom:12px}
+    h2{font-size:15px}
+    /* chỉ hiện tab đang chọn */
+    body.m [data-tab]{display:none !important}
+    body.m[data-tab="live"] [data-tab="live"],
+    body.m[data-tab="play"] [data-tab="play"],
+    body.m[data-tab="result"] [data-tab="result"]:not([hidden]),
+    body.m[data-tab="pay"] [data-tab="pay"]{display:block !important}
+    body.m #out:not([hidden]) ~ #outEmpty{display:none !important}
+    .empty-tab{text-align:center;padding:28px 16px !important}
+    .empty-tab img{width:110px;display:block;margin:0 auto 10px}
+    .empty-tab b{font-size:16px}
+    /* Live */
+    .live-hd a{font-size:13px}
+    .live-grid{grid-template-columns:1fr;gap:12px}
+    .count{font-size:38px}
+    /* Bộ số */
+    .sec1-hd{flex-direction:column;align-items:stretch !important;gap:10px}
+    .sec1-tools{display:grid !important;grid-template-columns:auto 1fr 1fr;gap:6px}
+    .sec1-tools button,.sec1-tools select{padding:9px 8px;font-size:13px}
+    .ticket{grid-template-columns:auto 1fr auto auto;grid-template-areas:"nums nums nums nums" "idx tag sel del";gap:8px 8px;padding:10px}
+    .ticket > :nth-child(1){grid-area:idx;text-align:left}
+    .ticket > :nth-child(2){grid-area:nums;min-height:42px}
+    .ticket > :nth-child(3){grid-area:tag}
+    .ticket > :nth-child(4){grid-area:sel}
+    .ticket > :nth-child(5){grid-area:del}
+    .ticket > :nth-child(n+3){grid-column:auto}
+    .ticket .ball{width:30px;height:30px}
+    /* Chọn kỳ */
+    .range-row{display:grid !important;grid-template-columns:1fr 1fr;gap:10px}
+    .range-row label.f input{width:100%;font-size:16px}
+    .range-row #rangeInfo{grid-column:1/-1;padding:0 !important}
+    .quick-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+    .quick-row::-webkit-scrollbar{display:none}
+    .quick-row > *{flex:none}
+    .check-row{flex-direction:column;align-items:stretch}
+    .check-row .primary{width:100%;padding:14px;font-size:16px;border-radius:12px}
+    /* Kết quả */
+    .stats{grid-template-columns:1fr 1fr;gap:8px}
+    .stat{padding:10px}
+    .stat .v{font-size:17px}
+    .stat .k{font-size:11px}
+    .stat .ic{width:24px;height:24px;right:8px;top:8px}
+    .stat .ic svg{width:14px;height:14px}
+    .stat:last-child{grid-column:1/-1}
+    .filters{position:sticky;top:var(--hh,72px);z-index:3;background:#fff;padding:8px 0;margin:8px 0 8px !important;overflow-x:auto;flex-wrap:nowrap}
+    .filters button{flex:none}
+    .draw > .hd{padding:10px 12px}
+    .draw > .hd b{font-size:15px}
+    .draw .res{padding:10px 12px;gap:3px}
+    .draw .res .ball{width:27px;height:27px;font-size:12px}
+    /* bảng bộ số -> thẻ */
+    .draw table, .draw tbody{display:block}
+    .draw table tr:first-child{display:none}
+    .draw table tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"no balls balls" "lv lv prize";gap:6px 10px;padding:10px 12px;border-top:1px solid var(--line)}
+    .draw table td{border:none;padding:0}
+    .draw table td:nth-child(1){grid-area:no;font-weight:700;color:var(--muted)}
+    .draw table td:nth-child(2){grid-area:balls}
+    .draw table td:nth-child(3){grid-area:lv;font-size:12px;color:var(--muted)}
+    .draw table td:nth-child(4),.draw table td:nth-child(5){display:none}
+    .draw table td:nth-child(6){grid-area:prize;text-align:right}
+    .draw table td:nth-child(3)::after{content:" · " attr(data-x)}
+    /* Bảng chọn số -> trượt lên từ đáy */
+    dialog#picker{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+    dialog#picker[open]{animation:sheet .25s ease-out}
+    @keyframes sheet{from{transform:translateY(100%)}}
+    .pk-grid{grid-template-columns:repeat(8,1fr);gap:6px;padding:12px}
+    .pk-grid button{height:40px}
+    .pk-ft .row{width:100%;display:grid;grid-template-columns:1fr 1fr 1.4fr}
+    /* Thanh tab đáy */
+    .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);
+      box-shadow:0 -6px 20px rgba(200,16,28,.1);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;position:relative}
+    .tabbar button svg{width:24px;height:24px}
+    .tabbar button.on{color:var(--red)}
+    .tabbar button.on svg{filter:drop-shadow(0 2px 4px rgba(215,20,30,.3))}
+    .tabbar button.on::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--grad)}
+    .tabbar .badge{position:absolute;top:0;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--grad);color:#fff;font-size:11px;line-height:18px;padding:0 5px}
+    .toast{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom))}
+    footer{padding-bottom:16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><img src="/than-tai.svg" alt="Thần Tài" width="44" height="44"><h1>Dò Keno<small>Đối chiếu kết quả · dữ liệu từ vietlott.vn</small></h1></div>
+    <div class="live" id="live"><span class="dot"></span><span>Đang tải kỳ mới nhất…</span></div>
+  </div>
+</header>
+<div class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-txt">
+      <span class="eyebrow">Keno · 8 phút một kỳ · 119 kỳ mỗi ngày</span>
+      <div class="lucky"><img src="/than-tai.svg" alt="">Thần Tài gõ cửa — Chúc bạn trúng lớn!</div>
+      <h2 class="hero-h">Dò vé Keno nhanh,<br><span>tính tiền thưởng chính xác</span></h2>
+      <p>Nhập bộ số từ bậc 1 đến bậc 10, chọn tối đa 100 kỳ — trang tự đối chiếu với 20 số kết quả từng kỳ theo bảng cơ cấu trả thưởng Keno.</p>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>Kết quả cập nhật liên tục</span>
+        <span class="chip"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Bậc 1 – 10</span>
+        <span class="chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tối đa 100 kỳ</span>
+      </div>
+    </div>
+    <div class="hero-art"><img class="hero-img" src="/hero.svg" alt="Minh họa máy quay số và vé Keno"><img class="hero-tt" src="/than-tai.svg" alt="Thần Tài"></div>
+  </div>
+</div>
+<main class="wrap">
+
+  <section class="card" id="liveSec" data-tab="live">
+    <div class="live-hd">
+      <h2 class="h2i"><span class="onair" id="onair"><i></i>LIVE</span>Trực tiếp quay số Keno</h2>
+      <a href="https://www.twitch.tv/kenovietlott" target="_blank" rel="noopener">Mở trên Twitch ↗</a>
+    </div>
+    <div class="live-grid">
+      <div class="player">
+        <iframe id="twitch" title="Trực tiếp quay số Keno" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <aside class="side">
+        <div class="box">
+          <div class="t"><span>Kỳ tiếp theo</span><b id="nextId" style="color:var(--ink)">—</b></div>
+          <div class="count" id="countdown">--:--</div>
+          <div class="bar"><i id="bar"></i></div>
+          <div class="muted small" id="nextAt" style="margin-top:6px"></div>
+        </div>
+        <div class="box">
+          <div class="t"><span>Kết quả kỳ vừa quay</span><b id="lastId" style="color:var(--ink)">—</b></div>
+          <div class="lres" id="lres"></div>
+          <div class="lmeta" id="lmeta"></div>
+        </div>
+        <div class="box">
+          <div class="t"><span>Bộ số của bạn với kỳ này</span></div>
+          <div id="liveMine" class="small" style="margin-top:4px"></div>
+        </div>
+      </aside>
+    </div>
+    <p class="muted small" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>kenovietlott</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+  </section>
+
+  <div class="play-grid" data-tab="play">
+  <section class="card" id="secTickets">
+    <div class="row sec1-hd" style="justify-content:space-between;margin-bottom:10px">
+      <h2 class="h2i" style="margin:0"><span class="step">1</span>Bộ số của bạn</h2>
+      <div class="row sec1-tools">
+        <select id="quickLevel" title="Bậc"></select>
+        <button id="btnQuick">+ Chọn nhanh ngẫu nhiên</button>
+        <button id="btnAdd">+ Thêm bộ số</button>
+      </div>
+    </div>
+    <p class="muted small" style="margin:0 0 10px">Bấm vào ô số để chọn từ 1 đến 10 số (01–80). Bậc = số lượng số đã chọn. Mệnh giá mặc định 10.000đ; tiền thưởng nhân theo mệnh giá.</p>
+    <div class="tickets" id="tickets"></div>
+  </section>
+
+  <section class="card" id="secRange">
+    <h2 class="h2i"><span class="step">2</span>Chọn kỳ quay <span class="muted small" style="font-weight:400">(tối đa 100 kỳ)</span></h2>
+    <div class="row range-row" style="align-items:flex-end">
+      <label class="f">Kỳ bắt đầu<input id="from" inputmode="numeric" placeholder="vd 0305000"></label>
+      <label class="f">Kỳ kết thúc<input id="to" inputmode="numeric" placeholder="vd 0305018"></label>
+      <div class="muted small" id="rangeInfo" style="padding-bottom:9px"></div>
+    </div>
+    <div class="row quick-row" style="margin-top:10px">
+      <span class="muted small">Chọn nhanh:</span>
+      <button data-q="last10">10 kỳ gần nhất</button>
+      <button data-q="last50">50 kỳ gần nhất</button>
+      <button data-q="last100">100 kỳ gần nhất</button>
+      <button data-q="next1">Kỳ tiếp theo</button>
+      <button data-q="next10">10 kỳ tới</button>
+    </div>
+    <div class="row check-row" style="margin-top:16px">
+      <button class="primary" id="btnCheck">Dò kết quả</button>
+      <span class="muted small" id="autoNote"></span>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+  </div>
+
+  <section class="card" id="out" data-tab="result" hidden>
+    <h2 class="h2i"><span class="step">3</span>Kết quả đối chiếu</h2>
+    <div class="stats" id="stats"></div>
+    <div class="filters" id="filters" style="margin-top:16px">
+      <button data-f="all" class="on">Tất cả kỳ</button>
+      <button data-f="won">Kỳ có trúng</button>
+      <button data-f="pending">Chờ quay</button>
+    </div>
+    <div id="drawList"></div>
+  </section>
+  <section class="card m-only empty-tab" id="outEmpty" data-tab="result">
+    <img src="/than-tai.svg" alt="">
+    <b>Chưa có kết quả đối chiếu</b>
+    <p class="muted small">Nhập bộ số, chọn kỳ rồi bấm "Dò kết quả" ở tab Dò vé.</p>
+    <button class="primary" onclick="setTab('play')">Đến tab Dò vé</button>
+  </section>
+
+  <section class="card" id="secPay" data-tab="pay">
+    <details open>
+      <summary class="h2i" style="display:flex"><span class="step">₫</span>Bảng cơ cấu trả thưởng Keno của Vietlott (vé 10.000đ)</summary>
+      <div id="ptSource" class="pt-src">Đang tải bảng trả thưởng từ vietlott.vn…</div>
+      <div style="overflow-x:auto"><table class="paytable" id="paytable"></table></div>
+      <p class="muted small">* Theo Vietlott: tổng trả thưởng cho bậc 8 trùng 8, bậc 9 trùng 9, bậc 10 trùng 10 mỗi kỳ không vượt quá 10 tỷ đồng. Nếu trong một kỳ có trên 50 bộ bậc 8 trùng 8 (bậc 9: trên 12 bộ, bậc 10: trên 5 bộ) thì mỗi bộ nhận 10 tỷ chia cho số bộ trúng. Trang này tính theo mức thưởng ghi trong bảng. Tiền thưởng nhân theo mệnh giá (vé 20.000đ = 2 lần mức trong bảng). Kết quả chỉ để tham khảo — hãy đối chiếu vé tại điểm bán.</p>
+    </details>
+  </section>
+</main>
+<footer><img src="/than-tai.svg" alt="">Dò Keno — công cụ tham khảo, không phải trang chính thức của Vietlott. Kết quả lấy từ vietlott.vn; hãy đối chiếu vé tại điểm bán.</footer>
+<nav class="tabbar m-only" id="tabbar">
+  <button data-t="live"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Live</button>
+  <button data-t="play"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="2.5" fill="currentColor"/><circle cx="7" cy="17" r="2.5" fill="currentColor"/></svg>Dò vé</button>
+  <button data-t="result"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Kết quả<span class="badge" id="tabBadge" hidden></span></button>
+  <button data-t="pay"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M9 9v11M15 9v11" stroke="currentColor" stroke-width="2"/></svg>Bảng thưởng</button>
+</nav>
+
+<dialog id="picker">
+  <div class="pk-hd"><b id="pkTitle">Chọn số</b><button class="ghost" id="pkClose">✕</button></div>
+  <div class="pk-grid" id="pkGrid"></div>
+  <div class="pk-ft">
+    <span class="muted small" id="pkCount"></span>
+    <div class="row">
+      <button id="pkClear">Xóa</button>
+      <button id="pkRandom">Ngẫu nhiên</button>
+      <button class="primary" id="pkOk" style="padding:7px 18px">Xong</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast"><img src="/than-tai.svg" alt=""><span id="toastTxt"></span></div>
+
+<script>
+// ===== Cơ cấu giải thưởng (vé 10.000đ) — PAY[bậc][số trùng] =====
+// Giá trị dự phòng; được thay bằng bảng đọc trực tiếp từ vietlott.vn qua /api/paytable
+let PAY = {
+  10:{10:2e9, 9:150e6, 8:8e6, 7:710e3, 6:80e3, 5:20e3, 0:10e3},
+  9: {9:800e6, 8:12e6, 7:1.5e6, 6:150e3, 5:30e3, 4:10e3, 0:10e3},
+  8: {8:200e6, 7:5e6, 6:500e3, 5:50e3, 4:10e3, 0:10e3},
+  7: {7:40e6, 6:1.2e6, 5:100e3, 4:20e3, 3:10e3},
+  6: {6:12.5e6, 5:450e3, 4:40e3, 3:10e3},
+  5: {5:4.4e6, 4:150e3, 3:10e3},
+  4: {4:400e3, 3:50e3, 2:10e3},
+  3: {3:200e3, 2:20e3},
+  2: {2:90e3},
+  1: {1:20e3},
+};
+const STAKES = [10000,20000,50000,100000,200000,500000];
+const MAX_RANGE = 100;
+
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('vi-VN') + 'đ';
+const short = n => n >= 1e9 ? (n/1e9).toLocaleString('vi-VN') + ' tỷ' : n >= 1e6 ? (n/1e6).toLocaleString('vi-VN') + ' tr' : n.toLocaleString('vi-VN');
+const p2 = n => String(n).padStart(2,'0');
+const p7 = n => String(n).padStart(7,'0');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ===== Bộ số =====
+let tickets = [];
+try { tickets = JSON.parse(localStorage.getItem('keno.tickets')) || []; } catch {}
+if (!tickets.length) tickets = [{nums:[], stake:10000}];
+const saveTickets = () => { localStorage.setItem('keno.tickets', JSON.stringify(tickets)); if (typeof renderLiveMine === 'function' && latest) renderLiveMine(); };
+
+function randomNums(k){
+  const s = new Set(); while (s.size < k) s.add(1 + Math.floor(Math.random()*80));
+  return [...s].sort((a,b)=>a-b);
+}
+function renderTickets(){
+  const el = $('#tickets'); el.innerHTML = '';
+  tickets.forEach((t,i) => {
+    const d = document.createElement('div'); d.className = 'ticket';
+    const lvl = t.nums.length;
+    d.innerHTML = `
+      <div class="idx">#${i+1}</div>
+      <div class="nums" title="Bấm để chọn số">${lvl ? t.nums.map(n=>`<span class="ball sel">${p2(n)}</span>`).join('') : '<span class="ph">Bấm để chọn số…</span>'}</div>
+      <div>${lvl ? `<span class="tag">Bậc ${lvl}</span>` : '<span class="tag bad">Chưa chọn</span>'}</div>
+      <select title="Mệnh giá">${STAKES.map(s=>`<option value="${s}" ${s===t.stake?'selected':''}>${s.toLocaleString('vi-VN')}đ</option>`).join('')}</select>
+      <button class="ghost" title="Xóa bộ số">✕</button>`;
+    d.querySelector('.nums').onclick = () => openPicker(i);
+    d.querySelector('select').onchange = e => { t.stake = +e.target.value; saveTickets(); };
+    d.querySelector('button').onclick = () => { tickets.splice(i,1); if(!tickets.length) tickets.push({nums:[],stake:10000}); saveTickets(); renderTickets(); };
+    el.appendChild(d);
+  });
+}
+$('#btnAdd').onclick = () => { tickets.push({nums:[],stake:10000}); saveTickets(); renderTickets(); openPicker(tickets.length-1); };
+$('#quickLevel').innerHTML = Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i===9?'selected':''}>Bậc ${i+1}</option>`).join('');
+$('#btnQuick').onclick = () => {
+  const k = +$('#quickLevel').value;
+  const empty = tickets.findIndex(t => !t.nums.length);
+  const t = {nums:randomNums(k), stake:10000};
+  if (empty >= 0) tickets[empty] = t; else tickets.push(t);
+  saveTickets(); renderTickets();
+};
+
+// ===== Bảng chọn số =====
+let pkIdx = -1, pkSel = new Set();
+const grid = $('#pkGrid');
+for (let n=1;n<=80;n++){ const b=document.createElement('button'); b.textContent=p2(n); b.dataset.n=n; grid.appendChild(b); }
+grid.onclick = e => {
+  const n = +e.target.dataset.n; if(!n) return;
+  if (pkSel.has(n)) pkSel.delete(n); else if (pkSel.size < 10) pkSel.add(n);
+  paintPicker();
+};
+function paintPicker(){
+  grid.querySelectorAll('button').forEach(b => b.classList.toggle('on', pkSel.has(+b.dataset.n)));
+  $('#pkCount').textContent = pkSel.size ? `Đã chọn ${pkSel.size}/10 số — Bậc ${pkSel.size}` : 'Chọn từ 1 đến 10 số';
+}
+function openPicker(i){ pkIdx=i; pkSel=new Set(tickets[i].nums); $('#pkTitle').textContent=`Chọn số cho bộ #${i+1}`; paintPicker(); $('#picker').showModal(); }
+$('#pkClose').onclick = () => $('#picker').close();
+$('#pkClear').onclick = () => { pkSel.clear(); paintPicker(); };
+$('#pkRandom').onclick = () => { pkSel = new Set(randomNums(pkSel.size || tickets[pkIdx].nums.length || 10)); paintPicker(); };
+$('#pkOk').onclick = () => { tickets[pkIdx].nums=[...pkSel].sort((a,b)=>a-b); saveTickets(); renderTickets(); $('#picker').close(); };
+
+// ===== Bảng trả thưởng (lấy từ vietlott.vn) =====
+let LABELS = null;
+function renderPaytable(){
+  const L = [10,9,8,7,6,5,4,3,2,1];
+  let h = `<thead><tr><th class="cap" colspan="2" rowspan="2" style="width:78px"></th><th class="cap" colspan="10">BẠN CHƠI BAO NHIÊU SỐ</th></tr>
+    <tr>${L.map(b=>`<th class="lvl">${b}</th>`).join('')}</tr></thead><tbody>`;
+  for (let m=10; m>=0; m--){
+    h += '<tr>' + (m===10 ? '<th class="rowcap" rowspan="11">BẠN TRÙNG BAO NHIÊU SỐ</th>' : '') + `<th class="m">${m}</th>`;
+    h += L.map(b => {
+      const v = PAY[b] && PAY[b][m];
+      if (!v) return '<td class="z"></td>';
+      const lab = LABELS ? LABELS[b][m] : v.toLocaleString('vi-VN');
+      return `<td class="v ${v>=1e6?'big':''}" title="${fmt(v)} cho vé 10.000đ">${esc(lab)}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('#paytable').innerHTML = h + '</tbody>';
+}
+renderPaytable();
+const paytableReady = fetch('/api/paytable').then(r => r.json()).then(j => {
+  if (!j.pay) throw new Error();
+  PAY = {}; for (const [b,row] of Object.entries(j.pay)) { PAY[b] = {}; for (const [m,v] of Object.entries(row)) PAY[b][m] = +v; }
+  LABELS = j.labels;
+  renderPaytable();
+  const src = $('#ptSource');
+  if (j.source === 'vietlott') {
+    src.className = 'pt-src';
+    src.innerHTML = `✓ Bảng được đọc trực tiếp từ <a href="${esc(j.url)}" target="_blank" rel="noopener">trang giới thiệu sản phẩm Keno trên vietlott.vn</a> lúc ${new Date(j.fetchedAt).toLocaleString('vi-VN')}. Tiền thưởng được tính theo đúng bảng này.`;
+  } else {
+    src.className = 'pt-src warn';
+    src.innerHTML = `Chưa tải được bảng từ vietlott.vn — đang dùng bảng lưu sẵn (chép từ <a href="${esc(j.url)}" target="_blank" rel="noopener">trang Vietlott</a>). Trang sẽ tự thử lại.`;
+  }
+}).catch(() => {
+  const src = $('#ptSource'); src.className = 'pt-src warn';
+  src.textContent = 'Không kết nối được máy chủ — đang dùng bảng lưu sẵn chép từ vietlott.vn.';
+});
+
+// ===== Kỳ mới nhất (cập nhật liên tục) =====
+let latest = null;
+async function loadLatest(){
+  try{
+    const r = await fetch('/api/latest'); const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    const first = !latest, prevId = latest && latest.id; latest = j;
+    if (j.serverTime) skew = j.serverTime - Date.now();
+    updateLive(prevId);
+    $('#live').innerHTML = `<span class="dot"></span><span>Kỳ mới nhất <b>#${j.id}</b> · ${j.date}${j.time?' '+j.time:''}</span><span class="mini">${j.numbers.map(n=>`<span>${p2(n)}</span>`).join('')}</span>`;
+    if (first && !$('#from').value) quick('last10');
+    updateRangeInfo();
+  }catch(e){
+    $('#live').innerHTML = `<span>Không kết nối được vietlott.vn — thử lại sau</span>`;
+  }
+  scheduleLatest();
+}
+
+// ===== Khung Live =====
+const DRAW_MS = 8 * 60e3;
+let skew = 0, latestTimer = null;
+const vnNow = () => new Date(Date.now() + skew + 7 * 3600e3);  // giờ VN (đọc bằng getUTC*)
+function vnTs(date, time){ // 'dd/mm/yyyy','HH:MM' -> timestamp
+  const [d,m,y] = date.split('/').map(Number), [h,mi] = time.split(':').map(Number);
+  return Date.UTC(y, m-1, d, h-7, mi);
+}
+const nextTs = () => latest && latest.next && latest.next.time ? vnTs(latest.next.date, latest.next.time) : null;
+function scheduleLatest(){
+  clearTimeout(latestTimer);
+  const t = nextTs(), now = Date.now() + skew;
+  let wait = 30000;
+  if (t){ const left = t - now; wait = left <= 0 ? 10000 : Math.min(30000, left + 15000); }
+  latestTimer = setTimeout(loadLatest, wait);
+}
+function isOnAir(){
+  const n = vnNow(), mins = n.getUTCHours()*60 + n.getUTCMinutes();
+  return mins >= 5*60+55 && mins <= 22*60;
+}
+function setupPlayer(){
+  const on = isOnAir();
+  $('#onair').classList.toggle('off', !on);
+  $('#onair').lastChild.textContent = on ? 'LIVE' : 'NGOÀI GIỜ';
+  const f = $('#twitch');
+  if (!f.src) f.src = `https://player.twitch.tv/?channel=kenovietlott&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
+}
+
+function tick(){
+  const t = nextTs();
+  if (!latest || !t){ $('#countdown').textContent = '--:--'; return; }
+  const left = t - (Date.now() + skew);
+  const cd = $('#countdown');
+  if (left > 0){
+    cd.classList.remove('drawing');
+    const s = Math.ceil(left/1000);
+    cd.textContent = s >= 3600 ? `${Math.floor(s/3600)}:${p2(Math.floor(s%3600/60))}:${p2(s%60)}` : `${p2(Math.floor(s/60))}:${p2(s%60)}`;
+    $('#bar').style.width = Math.max(0, Math.min(100, 100*(1 - left/DRAW_MS))) + '%';
+  } else {
+    cd.classList.add('drawing');
+    cd.textContent = left > -150e3 ? 'Đang quay số…' : 'Đang chờ kết quả…';
+    $('#bar').style.width = '100%';
+  }
+  setupPlayer();
+}
+setInterval(tick, 1000);
+
+function updateLive(prevId){
+  const j = latest;
+  $('#nextId').textContent = j.next ? '#' + j.next.id : '—';
+  $('#nextAt').textContent = j.next && j.next.time ? `Dự kiến quay lúc ${j.next.time} · ${j.next.date}` : '';
+  $('#lastId').textContent = `#${j.id}`;
+  const isNew = prevId && prevId !== j.id;
+  const mine = new Set(tickets.flatMap(t => t.nums));
+  $('#lres').innerHTML = j.numbers.map((n,i) => `<span class="ball ${mine.has(n)?'hit':''} ${isNew||!prevId?'pop':''}" style="animation-delay:${(isNew?i*180:i*30)}ms">${p2(n)}</span>`).join('');
+  const even = j.numbers.filter(n => n%2===0).length, big = j.numbers.filter(n => n>40).length;
+  $('#lmeta').innerHTML = `<span>${j.date}${j.time?' · '+j.time:''}</span><span>Chẵn ${even} · Lẻ ${20-even}</span><span>Lớn ${big} · Nhỏ ${20-big}</span>`;
+  renderLiveMine();
+  if (isNew){
+    toast(`Đã có kết quả kỳ #${j.id}!`);
+    const set = new Set(j.numbers);
+    const rows = tickets.filter(t => t.nums.length).map(t => prizeFor(t, set)).filter(r => r.prize > 0);
+    if (rows.length && !celebrated.has(j.id)){
+      celebrated.add(j.id);
+      setTimeout(() => celebrate({ amount: rows.reduce((a, r) => a + r.prize, 0), sub: `Kỳ #${j.id} — ${rows.length} bộ số trúng thưởng` }), 20 * 180 + 300);
+    }
+    if (lastResult && lastResult.data.draws.some(d => d.status !== 'drawn')) check(true);
+  }
+  tick();
+}
+function renderLiveMine(){
+  if (!latest) return;
+  const set = new Set(latest.numbers);
+  const rows = tickets.filter(t => t.nums.length).map((t,i) => {
+    const r = prizeFor(t, set);
+    return `<div class="mine-row"><span>Bộ #${i+1} · bậc ${t.nums.length} · trùng <b>${r.hits.length}</b></span>${r.prize ? `<b class="prize-win">${fmt(r.prize)}</b>` : '<span class="prize-none">Không trúng</span>'}</div>`;
+  });
+  $('#liveMine').innerHTML = rows.join('') || '<span class="muted">Chưa có bộ số — thêm ở mục 1.</span>';
+}
+let toastTimer;
+function toast(msg){
+  $('#toastTxt').textContent = msg; $('#toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 6000);
+}
+function quick(q){
+  if(!latest) return;
+  const L = +latest.id;
+  const m = {last10:[L-9,L], last50:[L-49,L], last100:[L-99,L], next1:[L+1,L+1], next10:[L+1,L+10]}[q];
+  $('#from').value = p7(m[0]); $('#to').value = p7(m[1]); updateRangeInfo();
+}
+document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => quick(b.dataset.q));
+function updateRangeInfo(){
+  const f = parseInt($('#from').value,10), t = parseInt($('#to').value,10);
+  if (!(f>0 && t>0)) { $('#rangeInfo').textContent=''; return; }
+  const n = t-f+1;
+  let s = n>0 ? `${n} kỳ` : 'Kỳ kết thúc phải ≥ kỳ bắt đầu';
+  if (n>MAX_RANGE) s = `${n} kỳ — vượt quá tối đa ${MAX_RANGE} kỳ`;
+  else if (latest && n>0){ const L=+latest.id; const pend = Math.max(0, t-Math.max(f-1,L)); if (pend) s += ` (${pend} kỳ chưa quay)`; }
+  $('#rangeInfo').textContent = s;
+}
+$('#from').oninput = $('#to').oninput = updateRangeInfo;
+
+
+// ===== Thần Tài chúc mừng trúng thưởng =====
+const celebrated = new Set();   // các kỳ đã chúc mừng
+const INGOT = '<svg viewBox="0 0 46 28"><defs><linearGradient id="ig" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff5b0"/><stop offset=".5" stop-color="#ffc629"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M2 10q21 7 42 0l-5 14q-16 5-32 0z" fill="url(#ig)" stroke="#b36b00" stroke-width="1.5"/><ellipse cx="23" cy="9" rx="10" ry="7" fill="url(#ig)" stroke="#b36b00" stroke-width="1.5"/></svg>';
+function celebrate({ amount, sub }){
+  document.querySelectorAll('.cele').forEach(e => e.remove());
+  const el = document.createElement('div');
+  el.className = 'cele';
+  el.innerHTML = `<div class="rays"></div>
+    <div class="stage">
+      <img class="god" src="/than-tai.svg" alt="Thần Tài">
+      <div class="banner"><div class="t1">Chúc mừng phát tài!</div><div class="amt">+${fmt(amount)}</div><div class="sub">${esc(sub)}</div></div>
+    </div>
+    <div class="hint">Bấm để đóng</div>`;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce){
+    const colors = ['#e8141e','#ff7a1a','#ffd34d','#fff3b0','#c8101c'];
+    const big = amount >= 1e6;
+    const n = big ? 90 : 55;
+    for (let i = 0; i < n; i++){
+      const f = document.createElement('div');
+      const r = Math.random();
+      if (r < .38){ f.className = 'fx coin'; f.innerHTML = '<span>₫</span>'; }
+      else if (r < .5){ f.className = 'fx ingot'; f.innerHTML = INGOT; }
+      else { f.className = 'fx conf'; f.style.background = colors[i % colors.length]; }
+      const dur = 2.6 + Math.random() * 2.6, delay = Math.random() * (big ? 2.6 : 1.8);
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      f.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+      f.style.animation = `fall ${dur}s cubic-bezier(.25,.6,.45,1) ${delay}s forwards`;
+      el.appendChild(f);
+    }
+  }
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+  el.onclick = close;
+  setTimeout(close, amount >= 1e6 ? 8000 : 6000);
+  document.body.appendChild(el);
+}
+function winsOf(data, T){
+  return data.draws.filter(d => d.status === 'drawn').map(d => {
+    const set = new Set(d.numbers);
+    const rows = T.map(t => prizeFor(t, set)).filter(r => r.prize > 0);
+    return { id: d.id, sum: rows.reduce((a, r) => a + r.prize, 0), n: rows.length };
+  }).filter(w => w.sum > 0);
+}
+// ===== Dò kết quả =====
+let lastResult = null, autoTimer = null, filter = 'all';
+function prizeFor(t, drawSet){
+  const hits = t.nums.filter(n => drawSet.has(n));
+  const base = PAY[t.nums.length][hits.length] || 0;
+  return { hits, prize: base * t.stake / 10000 };
+}
+
+async function check(silent){
+  $('#err').textContent = '';
+  await paytableReady;
+  const valid = tickets.filter(t => t.nums.length >= 1 && t.nums.length <= 10);
+  if (!valid.length) { $('#err').textContent = 'Hãy chọn ít nhất một bộ số.'; return; }
+  const f = parseInt($('#from').value,10), t = parseInt($('#to').value,10);
+  if (!(f>0 && t>0)) { $('#err').textContent = 'Nhập kỳ bắt đầu và kỳ kết thúc (số kỳ, vd 0305018).'; return; }
+  if (t < f) { $('#err').textContent = 'Kỳ kết thúc phải lớn hơn hoặc bằng kỳ bắt đầu.'; return; }
+  if (t-f+1 > MAX_RANGE) { $('#err').textContent = `Chỉ được chọn tối đa ${MAX_RANGE} kỳ.`; return; }
+  const btn = $('#btnCheck');
+  if (!silent){ btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Đang lấy kết quả…'; }
+  try{
+    const r = await fetch(`/api/draws?from=${f}&to=${t}`); const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    lastResult = { data:j, tickets: valid.map(x=>({...x, nums:[...x.nums]})) };
+    renderResult();
+    if (!silent && mqMobile.matches) setTab('result');
+    const wins = winsOf(j, lastResult.tickets);
+    const fresh = silent ? wins.filter(w => !celebrated.has(w.id)) : wins;
+    wins.forEach(w => celebrated.add(w.id));
+    if (fresh.length){
+      const total = fresh.reduce((a, w) => a + w.sum, 0);
+      const sub = fresh.length === 1 ? `Kỳ #${fresh[0].id} — ${fresh[0].n} bộ số trúng thưởng` : `${fresh.length} kỳ có bộ số trúng thưởng`;
+      setTimeout(() => celebrate({ amount: total, sub }), silent ? 0 : 400);
+    }
+    scheduleAuto();
+  }catch(e){ $('#err').textContent = e.message || 'Lỗi tải dữ liệu'; }
+  finally{ btn.disabled = false; btn.textContent = 'Dò kết quả'; }
+}
+$('#btnCheck').onclick = () => check(false);
+
+function scheduleAuto(){
+  clearTimeout(autoTimer);
+  const pend = lastResult && lastResult.data.draws.some(d => d.status !== 'drawn');
+  $('#autoNote').textContent = pend ? 'Còn kỳ chờ quay — tự động cập nhật mỗi 30 giây.' : '';
+  if (pend) autoTimer = setTimeout(() => check(true), 30000);
+}
+
+function renderResult(){
+  const { data, tickets: T } = lastResult;
+  let cost = 0, won = 0, nDrawn = 0, nPend = 0, nWinDraw = 0, nWinTk = 0;
+  const html = [];
+  for (const d of data.draws.slice().reverse()){
+    if (d.status === 'drawn'){
+      nDrawn++;
+      const set = new Set(d.numbers);
+      const rows = T.map((t,i) => ({ t, i, ...prizeFor(t,set) }));
+      const sum = rows.reduce((a,r)=>a+r.prize,0);
+      cost += T.reduce((a,t)=>a+t.stake,0); won += sum;
+      if (sum>0) nWinDraw++;
+      nWinTk += rows.filter(r=>r.prize>0).length;
+      if (filter==='pending' || (filter==='won' && !sum)) continue;
+      const allNums = new Set(T.flatMap(t=>t.nums));
+      html.push(`<div class="draw ${sum?'won':''}">
+        <div class="hd"><div>${sum?'<img class="tt-mini" src="/than-tai.svg" alt="">':''}<b>Kỳ #${d.id}</b> <span class="muted small">· ${d.date}${d.time?' · '+d.time:''}</span>${sum>=1e6?'<span class="bigwin">TRÚNG LỚN</span>':''}</div>
+          ${sum ? `<span class="status won">Trúng ${fmt(sum)}</span>` : '<span class="status drawn">Đã quay · không trúng</span>'}</div>
+        <div class="res">${d.numbers.map(n=>`<span class="ball ${allNums.has(n)?'hit':''}">${p2(n)}</span>`).join('')}</div>
+        <div style="overflow-x:auto"><table>
+          <tr><th>Bộ</th><th>Bộ số (số trùng tô màu)</th><th>Bậc</th><th class="num">Mệnh giá</th><th class="num">Số trùng</th><th class="num">Tiền thưởng</th></tr>
+          ${rows.map(r=>`<tr><td>#${r.i+1}</td>
+            <td><div class="balls">${r.t.nums.map(n=>`<span class="ball ${set.has(n)?'hit':''}">${p2(n)}</span>`).join('')}</div></td>
+            <td data-x="${fmt(r.t.stake)} · trùng ${r.hits.length}/${r.t.nums.length}">Bậc ${r.t.nums.length}</td><td class="num">${fmt(r.t.stake)}</td>
+            <td class="num">${r.hits.length}/${r.t.nums.length}</td>
+            <td class="num">${r.prize ? `<span class="prize-win">${fmt(r.prize)}</span>` : '<span class="prize-none">Không trúng</span>'}</td></tr>`).join('')}
+        </table></div></div>`);
+    } else {
+      nPend++;
+      if (filter==='won') continue;
+      const est = d.estimate ? `dự kiến ${d.estimate.time} ngày ${d.estimate.date}` : '';
+      const label = d.status==='missing' ? '<span class="status missing">Chưa có dữ liệu</span>' : '<span class="status pending">Chờ quay</span>';
+      html.push(`<div class="draw pending"><div class="hd"><div><b>Kỳ #${d.id}</b> <span class="muted small">${est?'· '+est:''}</span></div>${label}</div>
+        <div class="res muted small">${d.status==='missing' ? 'Chưa lấy được kết quả kỳ này từ vietlott.vn, sẽ thử lại.' : `Chưa quay — ${T.length} bộ số đang chờ đối chiếu.`}</div></div>`);
+    }
+  }
+  const net = won - cost;
+  const badge = $('#tabBadge'); badge.hidden = !nWinDraw; badge.textContent = nWinDraw;
+  const perDraw = T.reduce((a,t)=>a+t.stake,0);
+  const totalBuy = perDraw * data.draws.length;
+  const est = won - totalBuy;
+  $('#stats').innerHTML = `
+    <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div class="k">Kỳ đã quay / chờ</div><div class="v">${nDrawn} <span class="muted" style="font-size:15px">/ ${nPend}</span></div></div>
+    <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg></span><div class="k">Tổng tiền đã mua</div><div class="v">${fmt(totalBuy)}</div><div class="muted small">${T.length} bộ × ${data.draws.length} kỳ · ${fmt(perDraw)}/kỳ</div></div>
+    <div class="stat"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><div class="k">Tiền vé (kỳ đã quay)</div><div class="v">${fmt(cost)}</div></div>
+    <div class="stat"><span class="ic g"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="k">Tổng tiền trúng</div><div class="v pos">${fmt(won)}</div><div class="muted small">${nWinTk} lượt trúng · ${nWinDraw} kỳ</div></div>
+    <div class="stat"><span class="ic ${est>=0?'g':'r'}"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-7M15 8h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="k">Lãi / lỗ tạm tính</div><div class="v ${est>=0?'pos':'neg'}">${est>0?'Lãi ':est<0?'Lỗ ':''}${fmt(Math.abs(est))}</div><div class="muted small">Tổng tiền trúng − tổng tiền đã mua</div></div>`;
+  $('#drawList').innerHTML = html.join('') || '<div class="empty"><img src="/than-tai.svg" alt=""><p>Không có kỳ nào phù hợp bộ lọc.</p></div>';
+  $('#out').hidden = false;
+}
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on', x===b));
+  if (lastResult) renderResult();
+});
+
+
+// ===== Chế độ PC / Mobile =====
+const mqMobile = matchMedia('(max-width:768px)');
+function setTab(t){
+  document.body.dataset.tab = t;
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  sessionStorage.setItem('keno.tab', t);
+  if (mqMobile.matches) window.scrollTo({ top: 0 });
+}
+function applyMode(){
+  document.body.classList.toggle('m', mqMobile.matches);
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+}
+addEventListener('resize', applyMode);
+document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+mqMobile.addEventListener('change', applyMode);
+applyMode();
+setTab(sessionStorage.getItem('keno.tab') || 'play');
+renderTickets();
+loadLatest();
+setupPlayer();
+</script>
+</body>
+</html>
