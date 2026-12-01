@@ -22,5 +22,12 @@ Write-Host "cloudflared: chữ ký hợp lệ của Cloudflare, Inc."
 try { Invoke-WebRequest -UseBasicParsing 'http://localhost:3000/' -TimeoutSec 5 | Out-Null }
 catch { Write-Warning 'Trang chưa chạy ở http://localhost:3000 — hãy chạy "node server.js" trước.' }
 
-Write-Host 'Đang mở đường hầm... tìm dòng có https://....trycloudflare.com bên dưới.'
-& $exe tunnel --no-autoupdate --url http://localhost:3000
+$cfg = Join-Path $env:USERPROFILE '.cloudflared\config.yml'
+if (Test-Path $cfg) {
+    # Đường hầm cố định (đã chạy setup-domain.ps1): https://dokeno.online
+    Write-Host 'Đang mở đường hầm cố định: https://dokeno.online  (giữ cửa sổ này mở)'
+    & $exe tunnel --no-autoupdate --config $cfg run dokeno
+} else {
+    Write-Host 'Đang mở đường hầm tạm... tìm dòng có https://....trycloudflare.com bên dưới.'
+    & $exe tunnel --no-autoupdate --url http://localhost:3000
+}

@@ -254,6 +254,12 @@
     body.m[data-tab="result"] [data-tab="result"]:not([hidden]),
     body.m[data-tab="pay"] [data-tab="pay"]{display:block !important}
     body.m #out:not([hidden]) ~ #outEmpty{display:none !important}
+    /* màn hình live luôn ở đầu trang mobile; các tab khác chỉ hiện khung phát */
+    body.m #liveSec{display:block !important}
+    body.m:not([data-tab="live"]) #liveSec .side,
+    body.m:not([data-tab="live"]) #liveSec > p{display:none}
+    body.m:not([data-tab="live"]) #liveSec{padding:10px 10px 12px}
+    body.m:not([data-tab="live"]) #liveSec .live-hd{margin-bottom:8px}
     .empty-tab{text-align:center;padding:28px 16px !important}
     .empty-tab img{width:110px;display:block;margin:0 auto 10px}
     .empty-tab b{font-size:16px}
@@ -263,8 +269,8 @@
     .count{font-size:38px}
     /* Bộ số */
     .sec1-hd{flex-direction:column;align-items:stretch !important;gap:10px}
-    .sec1-tools{display:grid !important;grid-template-columns:auto 1fr 1fr;gap:6px}
-    .sec1-tools button,.sec1-tools select{padding:9px 8px;font-size:13px}
+    .sec1-tools{display:grid !important;grid-template-columns:1fr;gap:6px}
+    .sec1-tools button{padding:11px 8px;font-size:14px;font-weight:600}
     .ticket{grid-template-columns:auto 1fr auto auto;grid-template-areas:"nums nums nums nums" "idx tag sel del";gap:8px 8px;padding:10px}
     .ticket > :nth-child(1){grid-area:idx;text-align:left}
     .ticket > :nth-child(2){grid-area:nums;min-height:42px}
@@ -388,8 +394,6 @@
     <div class="row sec1-hd" style="justify-content:space-between;margin-bottom:10px">
       <h2 class="h2i" style="margin:0"><span class="step">1</span>Bộ số của bạn</h2>
       <div class="row sec1-tools">
-        <select id="quickLevel" title="Bậc"></select>
-        <button id="btnQuick">+ Chọn nhanh ngẫu nhiên</button>
         <button id="btnAdd">+ Thêm bộ số</button>
       </div>
     </div>
@@ -521,14 +525,6 @@ function renderTickets(){
   });
 }
 $('#btnAdd').onclick = () => { tickets.push({nums:[],stake:10000}); saveTickets(); renderTickets(); openPicker(tickets.length-1); };
-$('#quickLevel').innerHTML = Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i===9?'selected':''}>Bậc ${i+1}</option>`).join('');
-$('#btnQuick').onclick = () => {
-  const k = +$('#quickLevel').value;
-  const empty = tickets.findIndex(t => !t.nums.length);
-  const t = {nums:randomNums(k), stake:10000};
-  if (empty >= 0) tickets[empty] = t; else tickets.push(t);
-  saveTickets(); renderTickets();
-};
 
 // ===== Bảng chọn số =====
 let pkIdx = -1, pkSel = new Set();
@@ -855,6 +851,7 @@ document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
 
 // ===== Chế độ PC / Mobile =====
 const mqMobile = matchMedia('(max-width:768px)');
+if (mqMobile.matches) history.scrollRestoration = 'manual';  // mobile: mở trang luôn thấy khung live ở đầu
 function setTab(t){
   document.body.dataset.tab = t;
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
