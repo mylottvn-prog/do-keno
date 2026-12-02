@@ -237,6 +237,8 @@
     .brand img{width:34px;height:34px}
     h1{font-size:18px}
     h1 small{display:none}
+    .online{font-size:12px;padding:4px 10px}
+    .online .today{display:none}
     .live{width:100%;flex-wrap:nowrap;gap:8px;font-size:12px}
     .live > span:nth-child(2){white-space:nowrap}
     .live .mini{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:none;min-width:0;flex:1}
@@ -332,12 +334,23 @@
     .toast{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom))}
     footer{padding-bottom:16px}
   }
+  /* ===== Người đang xem ===== */
+  .online{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;
+    border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .online[hidden]{display:none}
+  .online i{width:8px;height:8px;border-radius:50%;background:#3dff8a;box-shadow:0 0 0 0 rgba(61,255,138,.7);animation:onl 1.8s infinite}
+  @keyframes onl{70%{box-shadow:0 0 0 7px rgba(61,255,138,0)}100%{box-shadow:0 0 0 0 rgba(61,255,138,0)}}
+  .online b{font-size:15px}
+  .online b.bump{animation:bump .5s ease}
+  @keyframes bump{40%{transform:scale(1.35);color:#fff36b}}
+  .online .today{opacity:.85;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.35)}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="brand"><img src="/than-tai.svg" alt="Thần Tài" width="44" height="44"><h1>Dò Keno<small>Đối chiếu kết quả · dữ liệu từ vietlott.vn</small></h1></div>
+    <div class="online" id="online" title="Số người đang mở trang Dò Keno" hidden><i></i><b id="onlineN">—</b>&nbsp;đang xem<span class="today" id="onlineToday"></span></div>
     <div class="live" id="live"><span class="dot"></span><span>Đang tải kỳ mới nhất…</span></div>
   </div>
 </header>
@@ -870,6 +883,30 @@ setTab(sessionStorage.getItem('keno.tab') || 'play');
 renderTickets();
 loadLatest();
 setupPlayer();
+
+// ===== Người đang xem (đếm ẩn danh bằng mã ngẫu nhiên, không lưu thông tin cá nhân) =====
+(function(){
+  let vid = localStorage.getItem('keno.vid');
+  if (!/^[a-z0-9]{8,40}$/.test(vid || '')) { vid = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)).slice(0, 24); localStorage.setItem('keno.vid', vid); }
+  let timer = null, last = null;
+  async function ping(){
+    try{
+      const j = await fetch('/api/presence?id=' + vid, { cache: 'no-store' }).then(r => r.json());
+      const n = Math.max(1, j.online || 0);
+      const b = $('#onlineN');
+      if (last !== null && n !== last){ b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+      b.textContent = n.toLocaleString('vi-VN'); last = n;
+      $('#onlineToday').textContent = `hôm nay ${(j.today || 0).toLocaleString('vi-VN')} lượt`;
+      $('#online').title = `${n} người đang xem · Hôm nay: ${j.today || 0} lượt truy cập · Cao nhất hôm nay: ${j.peak || n} người cùng lúc`;
+      $('#online').hidden = false;
+    }catch{}
+  }
+  function start(){ clearInterval(timer); ping(); timer = setInterval(ping, 25000); }
+  function leave(){ clearInterval(timer); try { navigator.sendBeacon('/api/presence?leave=1&id=' + vid); } catch {} }
+  document.addEventListener('visibilitychange', () => document.hidden ? leave() : start());
+  addEventListener('pagehide', leave);
+  start();
+})();
 </script>
 </body>
 </html>

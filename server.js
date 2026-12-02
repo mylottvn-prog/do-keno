@@ -243,6 +243,26 @@ async function getPaytable() {
   return paytable;
 }
 
+// ---------- Người đang truy cập ----------
+// Mỗi trình duyệt gửi /api/presence?id=<mã ngẫu nhiên> khoảng 25 giây/lần khi đang mở trang.
+// Chỉ lưu mã ngẫu nhiên + thời điểm, không lưu IP hay thông tin cá nhân.
+const ONLINE_WINDOW = 60e3;
+const presence = new Map();          // id -> lần cuối thấy (ms)
+let today = { date: vnToday(), ids: new Set(), peak: 0 };
+function presenceTouch(id) {
+  const now = Date.now();
+  if (today.date !== vnToday()) today = { date: vnToday(), ids: new Set(), peak: 0 };
+  if (id) {
+    if (!presence.has(id) && presence.size >= 50000) return; // chặn spam
+    presence.set(id, now);
+    if (today.ids.size < 200000) today.ids.add(id);
+  }
+  for (const [k, t] of presence) if (now - t > ONLINE_WINDOW) presence.delete(k);
+  today.peak = Math.max(today.peak, presence.size);
+  return { online: presence.size, today: today.ids.size, peak: today.peak };
+}
+setInterval(() => presenceTouch(null), 30e3);
+
 // ---------- HTTP ----------
 function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -261,6 +281,11 @@ http.createServer(async (req, res) => {
       return send(res, 200, { ...r.latest, next: { id: nx.id, ...(nx.estimate || {}) }, serverTime: Date.now() });
     }
     if (url.pathname === '/api/paytable') return send(res, 200, await getPaytable());
+    if (url.pathname === '/api/presence') {
+      const id = url.searchParams.get('id') || '';
+      if (url.searchParams.has('leave') && /^[a-z0-9]{8,40}$/.test(id)) presence.delete(id);
+      return send(res, 200, presenceTouch(/^[a-z0-9]{8,40}$/.test(id) && !url.searchParams.has('leave') ? id : null));
+    }
     if (url.pathname === '/api/draws') {
       const from = parseInt(url.searchParams.get('from'), 10), to = parseInt(url.searchParams.get('to'), 10);
       if (!(from > 0) || !(to > 0)) return send(res, 400, { error: 'Kỳ bắt đầu/kết thúc không hợp lệ' });
