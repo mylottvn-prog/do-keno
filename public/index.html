@@ -344,6 +344,52 @@
   .online b.bump{animation:bump .5s ease}
   @keyframes bump{40%{transform:scale(1.35);color:#fff36b}}
   .online .today{opacity:.85;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.35)}
+  /* ===== Thống kê Chẵn/Lẻ – Lớn/Nhỏ ===== */
+  .stat-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:none;border-radius:0;padding:6px 12px;font-size:13px;background:#fff}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--grad);color:#fff;font-weight:700}
+  .cur{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff7f2;border:1px solid var(--line);margin-bottom:12px}
+  .cur .k{font-weight:700;margin-right:4px}
+  .pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .pill.ch{background:#e8f1ff;color:#1d5fd1}
+  .pill.le{background:#f3e9ff;color:#7a35c9}
+  .pill.lo{background:#ffe9e6;color:#c8101c}
+  .pill.nh{background:#e6f6ec;color:#1b7a3d}
+  .pill.hoa{background:#f1ece6;color:#6c5f55}
+  .pill.sum{background:#fff1d6;color:#9a5b00}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .sbox-t{font-weight:700;margin-bottom:8px}
+  .brow{display:grid;grid-template-columns:62px 1fr 74px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .brow .bar{height:12px;border-radius:99px;background:#f6eeea;overflow:hidden}
+  .brow .bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+  .brow .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .brow .num b{color:var(--ink)}
+  .streak{margin-top:8px;font-size:13px;color:var(--muted)}
+  .streak b{color:var(--red)}
+  .sub-h{font-size:15px;margin:16px 0 8px}
+  .r5{display:flex;flex-direction:column;gap:8px}
+  .r5row{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .r5row.new{animation:r5in .6s ease}
+  @keyframes r5in{from{background:#fff3c4}}
+  .r5row .meta b{display:block;font-size:15px}
+  .r5row .meta .t{font-size:12px;color:var(--muted)}
+  .r5row .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+  .r5row .nums{display:flex;flex-wrap:wrap;gap:5px}
+  .r5row .nums .ball{width:32px;height:32px;font-size:13px}
+  .r5row .nums .ball.big{box-shadow:inset 0 -3px 0 rgba(200,16,28,.25)}
+  @media (max-width:768px){
+    .stat-grid{grid-template-columns:1fr}
+    .r5row{grid-template-columns:1fr}
+    .r5row .meta{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+    .r5row .meta b{display:inline;margin-right:6px}
+    .r5row .tags{margin-top:0}
+    .r5row .nums{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+    .r5row .nums .ball{width:100%;height:auto;aspect-ratio:1;font-size:12px}
+    .seg button{padding:6px 9px}
+  }
 </style>
 </head>
 <body>
@@ -400,6 +446,23 @@
       </aside>
     </div>
     <p class="muted small" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>kenovietlott</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+  </section>
+
+  <section class="card" id="statSec" data-tab="live">
+    <div class="stat-hd">
+      <h2 class="h2i" style="margin:0"><span class="step">%</span>Thống kê Chẵn/Lẻ – Lớn/Nhỏ</h2>
+      <div class="seg" id="statRange">
+        <button data-n="10">10 kỳ</button><button data-n="30" class="on">30 kỳ</button><button data-n="50">50 kỳ</button><button data-n="100">100 kỳ</button>
+      </div>
+    </div>
+    <div class="cur" id="statCur"><span class="muted small">Đang tải thống kê…</span></div>
+    <div class="stat-grid">
+      <div class="sbox"><div class="sbox-t">Chẵn / Lẻ <span class="muted small" id="clN"></span></div><div id="clBars"></div><div class="streak" id="clStreak"></div></div>
+      <div class="sbox"><div class="sbox-t">Lớn / Nhỏ <span class="muted small" id="lnN"></span></div><div id="lnBars"></div><div class="streak" id="lnStreak"></div></div>
+    </div>
+    <h3 class="sub-h">5 kỳ liên tiếp gần nhất</h3>
+    <div class="r5" id="recent5"></div>
+    <p class="muted small" style="margin:10px 0 0">Chẵn/Lẻ: số lượng số chẵn và lẻ trong 20 số. Lớn/Nhỏ: số từ 41–80 là <b>Lớn</b>, 01–40 là <b>Nhỏ</b>. Bằng nhau 10–10 là <b>Hòa</b>. Tổng: cộng 20 số. Thống kê chỉ để tham khảo, kết quả các kỳ là độc lập ngẫu nhiên.</p>
   </section>
 
   <div class="play-grid" data-tab="play">
@@ -672,6 +735,7 @@ function updateLive(prevId){
   renderLiveMine();
   if (isNew){
     toast(`Đã có kết quả kỳ #${j.id}!`);
+    if (typeof loadRecent === 'function') loadRecent(j.id);
     const set = new Set(j.numbers);
     const rows = tickets.filter(t => t.nums.length).map(t => prizeFor(t, set)).filter(r => r.prize > 0);
     if (rows.length && !celebrated.has(j.id)){
@@ -883,6 +947,66 @@ setTab(sessionStorage.getItem('keno.tab') || 'play');
 renderTickets();
 loadLatest();
 setupPlayer();
+
+
+// ===== Thống kê Chẵn/Lẻ – Lớn/Nhỏ + 5 kỳ gần nhất =====
+let recentDraws = [], statN = +(localStorage.getItem('keno.statN') || 30);
+function drawStats(nums){
+  const even = nums.filter(n => n % 2 === 0).length, big = nums.filter(n => n > 40).length;
+  const sum = nums.reduce((a, n) => a + n, 0);
+  const cl = even > 10 ? 'ch' : even < 10 ? 'le' : 'hoa';
+  const ln = big > 10 ? 'lo' : big < 10 ? 'nh' : 'hoa';
+  return { even, odd: 20 - even, big, small: 20 - big, sum, cl, ln };
+}
+const CL_TXT = { ch: 'Chẵn', le: 'Lẻ', hoa: 'Hòa' }, LN_TXT = { lo: 'Lớn', nh: 'Nhỏ', hoa: 'Hòa' };
+function tagCL(s){ return s.cl === 'hoa' ? '<span class="pill hoa">Hòa CL 10–10</span>' : `<span class="pill ${s.cl}">${CL_TXT[s.cl]} ${Math.max(s.even, s.odd)}</span>`; }
+function tagLN(s){ return s.ln === 'hoa' ? '<span class="pill hoa">Hòa LN 10–10</span>' : `<span class="pill ${s.ln}">${LN_TXT[s.ln]} ${Math.max(s.big, s.small)}</span>`; }
+function barRows(rows, total){
+  return rows.map(([label, cnt, color]) => {
+    const pct = total ? Math.round(cnt * 100 / total) : 0;
+    return `<div class="brow"><span>${label}</span><div class="bar"><i style="width:${pct}%;background:${color}"></i></div><span class="num"><b>${cnt}</b> kỳ · ${pct}%</span></div>`;
+  }).join('');
+}
+function streakOf(list, key){
+  if (!list.length) return '';
+  const first = list[0][key]; let k = 0;
+  while (k < list.length && list[k][key] === first) k++;
+  return { v: first, k };
+}
+function renderStats(newId){
+  const list = recentDraws.slice(0, statN).map(d => ({ ...d, s: drawStats(d.numbers) }));
+  if (!list.length){ $('#statCur').innerHTML = '<span class="muted small">Chưa có dữ liệu.</span>'; return; }
+  const c = list[0];
+  $('#statCur').innerHTML = `<span class="k">Kỳ #${c.id}</span><span class="muted small">${c.date}${c.time ? ' · ' + c.time : ''}</span>
+    <span class="pill ch">Chẵn ${c.s.even}</span><span class="pill le">Lẻ ${c.s.odd}</span>
+    <span class="pill lo">Lớn ${c.s.big}</span><span class="pill nh">Nhỏ ${c.s.small}</span><span class="pill sum">Tổng ${c.s.sum}</span>`;
+  const n = list.length, cnt = k => v => list.filter(d => d.s[k] === v).length;
+  const cl = cnt('cl'), ln = cnt('ln');
+  $('#clN').textContent = `(${n} kỳ)`; $('#lnN').textContent = `(${n} kỳ)`;
+  $('#clBars').innerHTML = barRows([['Chẵn', cl('ch'), '#3b7be0'], ['Lẻ', cl('le'), '#9b5de5'], ['Hòa', cl('hoa'), '#b3a7a1']], n);
+  $('#lnBars').innerHTML = barRows([['Lớn', ln('lo'), 'var(--grad)'], ['Nhỏ', ln('nh'), '#2f9e5b'], ['Hòa', ln('hoa'), '#b3a7a1']], n);
+  const sc = streakOf(list.map(d => d.s), 'cl'), sl = streakOf(list.map(d => d.s), 'ln');
+  $('#clStreak').innerHTML = `Chuỗi hiện tại: <b>${CL_TXT[sc.v]} ${sc.k} kỳ liên tiếp</b>`;
+  $('#lnStreak').innerHTML = `Chuỗi hiện tại: <b>${LN_TXT[sl.v]} ${sl.k} kỳ liên tiếp</b>`;
+  const mine = new Set(tickets.flatMap(t => t.nums));
+  $('#recent5').innerHTML = list.slice(0, 5).map(d => `<div class="r5row ${d.id === newId ? 'new' : ''}">
+      <div class="meta"><b>#${d.id}</b><span class="t">${d.date}${d.time ? ' · ' + d.time : ''}</span>
+        <div class="tags">${tagCL(d.s)}${tagLN(d.s)}<span class="pill sum">Tổng ${d.s.sum}</span></div></div>
+      <div class="nums">${d.numbers.map(x => `<span class="ball ${mine.has(x) ? 'hit' : ''} ${x > 40 ? 'big' : ''}">${p2(x)}</span>`).join('')}</div>
+    </div>`).join('');
+}
+async function loadRecent(newId){
+  try{
+    const j = await fetch('/api/recent?n=100', { cache: 'no-store' }).then(r => r.json());
+    if (j.draws) { recentDraws = j.draws; renderStats(newId); }
+  }catch{}
+}
+document.querySelectorAll('#statRange button').forEach(b => {
+  b.classList.toggle('on', +b.dataset.n === statN);
+  b.onclick = () => { statN = +b.dataset.n; localStorage.setItem('keno.statN', statN);
+    document.querySelectorAll('#statRange button').forEach(x => x.classList.toggle('on', x === b)); renderStats(); };
+});
+loadRecent();
 
 // ===== Người đang xem (đếm ẩn danh bằng mã ngẫu nhiên, không lưu thông tin cá nhân) =====
 (function(){

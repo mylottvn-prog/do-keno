@@ -281,6 +281,13 @@ http.createServer(async (req, res) => {
       return send(res, 200, { ...r.latest, next: { id: nx.id, ...(nx.estimate || {}) }, serverTime: Date.now() });
     }
     if (url.pathname === '/api/paytable') return send(res, 200, await getPaytable());
+    if (url.pathname === '/api/recent') {
+      // N kỳ đã quay gần nhất (mới nhất trước) cho bảng thống kê
+      const n = Math.max(5, Math.min(MAX_RANGE, parseInt(url.searchParams.get('n'), 10) || 100));
+      const lt = await getLatest();
+      const r = await getRange(lt.id - n + 1, lt.id);
+      return send(res, 200, { latest: r.latest, draws: r.draws.filter(d => d.status === 'drawn').reverse() });
+    }
     if (url.pathname === '/api/presence') {
       const id = url.searchParams.get('id') || '';
       if (url.searchParams.has('leave') && /^[a-z0-9]{8,40}$/.test(id)) presence.delete(id);
