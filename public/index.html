@@ -258,6 +258,7 @@
     body.m #out:not([hidden]) ~ #outEmpty{display:none !important}
     /* màn hình live luôn ở đầu trang mobile; các tab khác chỉ hiện khung phát */
     body.m #liveSec{display:block !important}
+    body.m[data-tab="pay"] #recentSec{display:block !important}
     body.m:not([data-tab="live"]) #liveSec .side,
     body.m:not([data-tab="live"]) #liveSec > p{display:none}
     body.m:not([data-tab="live"]) #liveSec{padding:10px 10px 12px}
@@ -344,6 +345,14 @@
   .online b.bump{animation:bump .5s ease}
   @keyframes bump{40%{transform:scale(1.35);color:#fff36b}}
   .online .today{opacity:.85;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.35)}
+  /* ===== Khung kết quả nổi bật: viền đỏ, nền trắng, bóng số vàng cam ===== */
+  :root{--gold:radial-gradient(circle at 35% 30%,#fff6c2 0,#ffd23f 38%,#ff9a1a 100%)}
+  .r5row,#liveSec .side .box:nth-child(2),.cur,.draw{background:#fff !important;border:2px solid var(--red) !important;box-shadow:0 3px 12px rgba(215,20,30,.12)}
+  .r5row .nums .ball,#lres .ball,.draw .res .ball{background:var(--gold);color:#7a1d00;font-weight:800;box-shadow:inset 0 -2px 0 rgba(170,70,0,.25),0 1px 3px rgba(200,90,0,.3)}
+  .r5row .nums .ball.hit,#lres .ball.hit,.draw .res .ball.hit{background:var(--grad);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--red)}
+  .r5row .nums .ball.big{box-shadow:inset 0 -3px 0 rgba(200,16,28,.45),0 1px 3px rgba(200,90,0,.3)}
+  .live .mini span{background:var(--gold);color:#7a1d00;font-weight:800}
+
   /* ===== Thống kê Chẵn/Lẻ – Lớn/Nhỏ ===== */
   .stat-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -460,8 +469,6 @@
       <div class="sbox"><div class="sbox-t">Chẵn / Lẻ <span class="muted small" id="clN"></span></div><div id="clBars"></div><div class="streak" id="clStreak"></div></div>
       <div class="sbox"><div class="sbox-t">Lớn / Nhỏ <span class="muted small" id="lnN"></span></div><div id="lnBars"></div><div class="streak" id="lnStreak"></div></div>
     </div>
-    <h3 class="sub-h">5 kỳ liên tiếp gần nhất</h3>
-    <div class="r5" id="recent5"></div>
     <p class="muted small" style="margin:10px 0 0">Chẵn/Lẻ: số lượng số chẵn và lẻ trong 20 số. Lớn/Nhỏ: số từ 41–80 là <b>Lớn</b>, 01–40 là <b>Nhỏ</b>. Bằng nhau 10–10 là <b>Hòa</b>. Tổng: cộng 20 số. Thống kê chỉ để tham khảo, kết quả các kỳ là độc lập ngẫu nhiên.</p>
   </section>
 
@@ -515,6 +522,11 @@
     <b>Chưa có kết quả đối chiếu</b>
     <p class="muted small">Nhập bộ số, chọn kỳ rồi bấm "Dò kết quả" ở tab Dò vé.</p>
     <button class="primary" onclick="setTab('play')">Đến tab Dò vé</button>
+  </section>
+
+  <section class="card" id="recentSec" data-tab="live">
+    <h2 class="h2i"><span class="step">5</span>5 kỳ liên tiếp gần nhất</h2>
+    <div class="r5" id="recent5"><span class="muted small">Đang tải…</span></div>
   </section>
 
   <section class="card" id="secPay" data-tab="pay">
