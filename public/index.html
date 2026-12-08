@@ -430,7 +430,7 @@
   <section class="card" id="liveSec" data-tab="live">
     <div class="live-hd">
       <h2 class="h2i"><span class="onair" id="onair"><i></i>LIVE</span>Trực tiếp quay số Keno</h2>
-      <a href="https://www.twitch.tv/kenovietlott" target="_blank" rel="noopener">Mở trên Twitch ↗</a>
+      <a href="https://www.twitch.tv/quaysomothuong" target="_blank" rel="noopener">Mở trên Twitch ↗</a>
     </div>
     <div class="live-grid">
       <div class="player">
@@ -454,7 +454,7 @@
         </div>
       </aside>
     </div>
-    <p class="muted small" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>kenovietlott</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+    <p class="muted small" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>quaysomothuong</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
   </section>
 
   <section class="card" id="statSec" data-tab="live">
@@ -712,7 +712,7 @@ function setupPlayer(){
   $('#onair').classList.toggle('off', !on);
   $('#onair').lastChild.textContent = on ? 'LIVE' : 'NGOÀI GIỜ';
   const f = $('#twitch');
-  if (!f.src) f.src = `https://player.twitch.tv/?channel=kenovietlott&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
+  if (!f.src) f.src = `https://player.twitch.tv/?channel=quaysomothuong&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
 }
 
 function tick(){
