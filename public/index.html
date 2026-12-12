@@ -734,7 +734,9 @@ async function loadLatest(){
     if (j.error) throw new Error(j.error);
     const first = !latest, prevId = latest && latest.id;
     if (j.serverTime) skew = j.serverTime - Date.now();
-    if (liveMode === 'sim' && prevId && prevId !== j.id && !document.hidden) await Sim.play(j);
+    if (liveMode === 'sim' && prevId && prevId !== j.id){
+      if (document.hidden) missedDraw = j; else await Sim.play(j);
+    }
     latest = j;
     updateLive(prevId);
     $('#live').innerHTML = `<span class="dot"></span><span>Kỳ mới nhất <b>#${j.id}</b> · ${j.date}${j.time?' '+j.time:''}</span><span class="mini">${j.numbers.map(n=>`<span>${p2(n)}</span>`).join('')}</span>`;
@@ -749,6 +751,12 @@ async function loadLatest(){
 // ===== Khung Live =====
 const DRAW_MS = 8 * 60e3;
 let skew = 0, latestTimer = null;
+let missedDraw = null;   // kỳ ra kết quả lúc người xem đang ở tab khác: quay lại trang thì quay bù
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !missedDraw) return;
+  const j = missedDraw; missedDraw = null;
+  if (liveMode === 'sim' && latest && latest.id === j.id && !Sim.playing) Sim.play(j);
+});
 let liveMode = localStorage.getItem('keno.mode') === 'sim' ? 'sim' : 'live';  // 'live' = Twitch, 'sim' = giả lập
 const vnNow = () => new Date(Date.now() + skew + 7 * 3600e3);  // giờ VN (đọc bằng getUTC*)
 function vnTs(date, time){ // 'dd/mm/yyyy','HH:MM' -> timestamp
