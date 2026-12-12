@@ -259,6 +259,11 @@
     /* màn hình live luôn ở đầu trang mobile; các tab khác chỉ hiện khung phát */
     body.m #liveSec{display:block !important}
     body.m[data-tab="pay"] #recentSec{display:block !important}
+    /* tab Kết quả: 5 kỳ gần nhất nằm trên, kết quả đối chiếu vé nằm dưới */
+    body.m[data-tab="result"] #recentSec{display:block !important;order:1}
+    body.m[data-tab="result"] main{display:flex;flex-direction:column}
+    body.m[data-tab="result"] main > *{min-width:0}
+    body.m[data-tab="result"] :is(#out,#outEmpty){order:2;scroll-margin-top:calc(var(--hh,80px) + 10px)}
     body.m:not([data-tab="live"]) #liveSec .side,
     body.m:not([data-tab="live"]) #liveSec > p{display:none}
     body.m:not([data-tab="live"]) #liveSec{padding:10px 10px 12px}
@@ -1274,7 +1279,7 @@ async function check(silent){
     if (j.error) throw new Error(j.error);
     lastResult = { data:j, tickets: valid.map(x=>({...x, nums:[...x.nums]})) };
     renderResult();
-    if (!silent && mqMobile.matches) setTab('result');
+    if (!silent && mqMobile.matches){ setTab('result'); $('#out').scrollIntoView(); }  // vừa bấm dò: tới thẳng phần đối chiếu
     const wins = winsOf(j, lastResult.tickets);
     const fresh = silent ? wins.filter(w => !celebrated.has(w.id)) : wins;
     wins.forEach(w => celebrated.add(w.id));
