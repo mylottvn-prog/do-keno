@@ -430,6 +430,9 @@
   .sim-ft{grid-area:ft;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:max(11px,1.8cqw);color:#ffdcc4}
   .sim-ft button{padding:5px 12px;font-size:max(12px,1.9cqw);font-weight:700;color:#7a1d00;background:#ffd23f;border:none;white-space:nowrap}
   .sim-ft button[hidden]{display:none}
+  .sim-btns{display:flex;gap:6px}
+  #simSnd{background:rgba(255,255,255,.14);color:#fff}
+  #simSnd[aria-pressed="false"]{color:#ffdcc4;background:rgba(0,0,0,.25)}
   @media (max-width:768px){
     .player.is-sim{aspect-ratio:1/1.02}
     .seg.mode{width:100%} .seg.mode button{flex:1;padding:10px 6px}
@@ -486,7 +489,7 @@
           <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-big" id="simBig" aria-hidden="true"></div></div>
           <div class="sim-board" id="simBoard"></div>
           <div class="sim-cnt" id="simCnt"></div>
-          <div class="sim-ft"><span>Mô phỏng · số lấy từ vietlott.vn</span><button id="simBtn" type="button">Xem lại kỳ này</button></div>
+          <div class="sim-ft"><span>Màn hình mô phỏng</span><span class="sim-btns"><button id="simSnd" type="button" aria-pressed="true">Âm thanh: Bật</button><button id="simBtn" type="button">Xem lại kỳ này</button></span></div>
         </div>
       </div>
       <aside class="side">
@@ -508,7 +511,7 @@
       </aside>
     </div>
     <p class="muted small" id="noteLive" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>quaysomothuong</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
-    <p class="muted small" id="noteSim" style="margin:12px 0 0" hidden>Đây là màn hình <b>mô phỏng</b>, không phải hình ảnh quay số thật của Vietlott. 20 số là kết quả chính thức lấy từ vietlott.vn nên màn quay bắt đầu khi đã có kết quả, thường sau giờ quay 1–3 phút. Vietlott không công bố thứ tự ra số, nên thứ tự bóng rơi ở đây là ngẫu nhiên.</p>
+    <p class="muted small" id="noteSim" style="margin:12px 0 0" hidden>Đây là màn hình <b>mô phỏng</b>, không phải hình ảnh quay số thật của Vietlott. 20 số là kết quả thật của kỳ quay nên màn quay bắt đầu khi đã có kết quả, thường sau giờ quay khoảng 1–2 phút. Vietlott không công bố thứ tự ra số, nên thứ tự bóng rơi ở đây là ngẫu nhiên.</p>
   </section>
 
   <section class="card" id="statSec" data-tab="live">
@@ -757,7 +760,7 @@ function scheduleLatest(){
   clearTimeout(latestTimer);
   const t = nextTs(), now = Date.now() + skew;
   let wait = 30000;
-  if (t){ const left = t - now; wait = left <= 0 ? 10000 : Math.min(30000, left + 15000); }
+  if (t){ const left = t - now; wait = left <= 0 ? 4000 : Math.min(30000, left + 4000); }
   latestTimer = setTimeout(loadLatest, wait);
 }
 function isOnAir(){
@@ -818,6 +821,56 @@ function updateLive(prevId){
   }
   tick();
 }
+// ===== Âm thanh màn giả lập (tự tổng hợp bằng Web Audio, không dùng file nhạc) =====
+const Snd = (() => {
+  let on = localStorage.getItem('keno.snd') !== '0', ac = null, out = null, noise = null, spinNode = null, rattle = 0;
+  function ready(){
+    if (!on) return false;
+    if (!ac){
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+      ac = new C(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac.state === 'running';
+  }
+  function tone(f, at, len, vol, type = 'sine', to){
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(out); o.start(t); o.stop(t + len + .02);
+  }
+  function click(){                               // bóng va vào nhau
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
+    s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 2600; f.Q.value = 9;
+    g.gain.setValueAtTime(.12 + Math.random() * .22, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 1.8, .05);
+  }
+  function stopSpin(){
+    clearInterval(rattle); rattle = 0;
+    if (!spinNode) return;
+    const { s, g } = spinNode, t = ac.currentTime; spinNode = null;
+    g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .15); s.stop(t + .8);
+  }
+  function startSpin(){                           // tiếng gió lồng cầu + lách cách
+    if (!ready() || spinNode) return;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 420;
+    g.gain.setValueAtTime(0, ac.currentTime); g.gain.setTargetAtTime(.16, ac.currentTime, .4);
+    s.connect(f).connect(g).connect(out); s.start(); spinNode = { s, g };
+    rattle = setInterval(() => { if (!document.hidden && Math.random() < .8) click(); }, 70);
+  }
+  return {
+    get on(){ return on; },
+    set(v){ on = v; localStorage.setItem('keno.snd', v ? '1' : '0'); if (!v) stopSpin(); else ready(); },
+    unlock(){ return ready(); },
+    startSpin, stopSpin,
+    ball(i, hit){ if (!ready()) return; tone(240, 0, .12, .35, 'sine', 620); const f = 523 * Math.pow(2, (i % 10) / 12); tone(f, .1, .45, .25, 'triangle'); if (hit){ tone(f * 1.5, .2, .5, .25, 'triangle'); tone(f * 2, .3, .6, .2, 'triangle'); } },
+    end(){ if (!ready()) return; [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .5, .28, 'triangle')); [523, 659, 784, 1047].forEach(f => tone(f, .56, 1.3, .13, 'triangle')); }
+  };
+})();
+
 // ===== Trực tiếp giả lập: lồng cầu + bảng 20 số, dùng kết quả chính thức =====
 const Sim = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -878,6 +931,7 @@ const Sim = (() => {
     if (spin || performance.now() < idleUntil) raf = requestAnimationFrame(loop);   // lắng xong thì dừng, đỡ tốn pin
   }
   function motion(on){
+    if (on && liveMode === 'sim') Snd.startSpin(); else Snd.stopSpin();
     spin = on && !reduce; idleUntil = performance.now() + 4000;
     if (reduce) for (let i = 0; i < 120; i++) step();
     if (!raf) raf = requestAnimationFrame(loop);
@@ -925,26 +979,31 @@ const Sim = (() => {
       bigEl.textContent = p2(n); bigEl.className = 'sim-big' + (m.has(n) ? ' hit' : ''); void bigEl.offsetWidth; bigEl.classList.add('go');
       await pause(STEP * .7);
       if (me !== run) break;
-      board(order.slice(0, i + 1), i);
+      board(order.slice(0, i + 1), i); Snd.ball(i, m.has(n));
       await pause(STEP * .3);
     }
-    if (me === run) playing = false;
+    if (me === run){ playing = false; Snd.end(); }
     if (me === run || !playing) show(j);
   }
   function wait(id){                              // đã đến giờ quay, chờ kết quả chính thức
     waiting = true; $('#simId').textContent = `Kỳ #${id}`;
     board([]); fill(); motion(true);
     $('#simBtn').hidden = true;
-    status('Đang quay, chờ kết quả từ vietlott.vn…');
+    status('Đang quay, chờ kết quả…');
   }
   function tick(left){
     $('#simNext').textContent = left > 0 ? $('#countdown').textContent : 'đang quay';
     if (liveMode !== 'sim' || playing || !latest) return;
     if (left <= 0){
       if (!waiting) wait(latest.next.id);
-      else if (left < -10 * 60e3 && spin){ motion(false); status('Chưa có kết quả từ vietlott.vn, vẫn đang chờ…'); }
+      else if (left < -10 * 60e3 && spin){ motion(false); status('Chưa có kết quả, vẫn đang chờ…'); }
     } else if (!cur || cur.id !== latest.id || waiting) show(latest);
   }
+  const sndLabel = () => { $('#simSnd').setAttribute('aria-pressed', Snd.on); $('#simSnd').textContent = 'Âm thanh: ' + (Snd.on ? 'Bật' : 'Tắt'); };
+  $('#simSnd').onclick = () => { Snd.set(!Snd.on); sndLabel(); if (Snd.on && (playing || waiting)) Snd.startSpin(); };
+  sndLabel();
+  // trình duyệt chỉ cho phát tiếng sau khi người xem đã chạm vào trang
+  addEventListener('pointerup', () => { if (liveMode === 'sim' && Snd.on){ Snd.unlock(); if (playing || waiting) setTimeout(() => (playing || waiting) && Snd.startSpin(), 150); } });
   $('#simBtn').onclick = () => playing ? stop() : cur && play(cur);
   return { play, stop, tick, reset(){ cur = null; waiting = false; }, get playing(){ return playing; } };
 })();
@@ -957,7 +1016,7 @@ function setLiveMode(m){
   $('#sim').hidden = !sim; f.hidden = sim;
   if (sim) f.removeAttribute('src');              // tắt hẳn Twitch khi xem giả lập
   $('.live-hd a').hidden = sim; $('#noteLive').hidden = sim; $('#noteSim').hidden = !sim;
-  Sim.stop(); Sim.reset();
+  Sim.stop(); Sim.reset(); Snd.stopSpin();
   setupPlayer(); tick();
 }
 document.querySelectorAll('#liveMode button').forEach(b => b.onclick = () => { if (b.dataset.mode !== liveMode) setLiveMode(b.dataset.mode); });

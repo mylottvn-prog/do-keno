@@ -91,15 +91,35 @@ async function search({ drawNo = '', date = '', page = 0, total = 0 }) {
 }
 
 // ---------- kỳ mới nhất ----------
-let latest = null, latestAt = 0, totalRows = 0, latestPromise = null;
+let latest = null, latestAt = 0, totalRows = 0, latestPromise = null, changedAt = 0;
+// Đang trong lúc chờ kết quả? Các kỳ quay cách nhau 8 phút, từ 06:08 đến 21:52 (giờ VN).
+function awaitingDraw() {
+  const now = Date.now(), day = (now + 7 * 3600e3) % 86400e3, start = 6 * 3600e3 + 8 * 60e3;
+  if (day < start || day > 22 * 3600e3) return false;
+  return changedAt < now - (day - start) % (8 * 60e3);   // chưa có kỳ mới kể từ giờ quay gần nhất
+}
+// Trang chủ vietlott.vn đăng kết quả sớm hơn trang tra cứu khoảng 1–2 phút
+async function homeRows() {
+  const res = await fetch(BASE + '/', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`vietlott.vn trả về HTTP ${res.status}`);
+  return parseRows(await res.text());
+}
 async function getLatest(force = false) {
-  // force (khi đang chờ kết quả kỳ vừa quay) vẫn giới hạn tối đa 1 lần / 8 giây
-  if (latest && Date.now() - latestAt < (force ? 8000 : 20000)) return latest;
+  const hot = awaitingDraw();
+  // dùng chung cho mọi người xem: tối đa 1 lượt hỏi / 4 giây khi chờ kết quả, còn lại 8–20 giây
+  if (latest && Date.now() - latestAt < (hot ? 4000 : force ? 8000 : 20000)) return latest;
   if (latestPromise) return latestPromise;
   latestPromise = (async () => {
-    const { rows, total } = await search({ page: 0 });
-    if (!rows.length) throw new Error('Không đọc được kết quả từ vietlott.vn');
-    latest = rows[0]; totalRows = total; latestAt = Date.now();
+    const [list, home] = await Promise.allSettled([search({ page: 0 }), hot ? homeRows() : []]);
+    const rows = [...(list.value?.rows || []), ...(home.value || [])].sort((a, b) => b.id - a.id);
+    if (!rows.length) throw list.reason || new Error('Không đọc được kết quả từ vietlott.vn');
+    if (list.value) totalRows = list.value.total;
+    latestAt = Date.now();
+    if (!latest || rows[0].id > latest.id) {             // không bao giờ lùi về kỳ cũ hơn
+      if (latest) changedAt = Date.now();
+      latest = rows[0];
+      if (!draws.has(latest.id)) { draws.set(latest.id, latest); saveCache(); }
+    }
     return latest;
   })().finally(() => { latestPromise = null; });
   return latestPromise;
