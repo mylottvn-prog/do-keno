@@ -436,6 +436,8 @@
   .sim-ft{grid-area:ft;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:max(11px,1.8cqw);color:#ffdcc4}
   .sim-ft button{padding:5px 12px;font-size:max(12px,1.9cqw);font-weight:700;color:#7a1d00;background:#ffd23f;border:none;white-space:nowrap}
   .sim-ft button[hidden]{display:none}
+  #simTap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;white-space:nowrap;padding:.7em 1em;border:2px solid #fff;border-radius:99px;background:#ffd23f;color:#7a1d00;font-size:max(13px,1.9cqw);font-weight:800;box-shadow:0 4px 18px rgba(0,0,0,.5);animation:simTap 1.1s ease-in-out infinite alternate}
+  #simTap[hidden]{display:none} @keyframes simTap{to{transform:translate(-50%,-50%) scale(1.07)}}
   .sim-btns{display:flex;gap:6px}
   #simSnd,#simFull{background:rgba(255,255,255,.14);color:#fff}
   #simSnd[aria-pressed="false"]{color:#ffdcc4;background:rgba(0,0,0,.25)}
@@ -449,6 +451,7 @@
     .sim-board span{height:auto;width:100%}
     .sim-cnt{grid-template-columns:1fr 1fr;align-content:center;gap:5px} .sim-cnt div:last-child{grid-column:1/-1}
     .sim-god{--g:34cqw}
+    #simTap{white-space:normal;width:104px;padding:10px 8px;border-radius:16px;line-height:1.25}
   }
   /* toàn màn hình cho máy tính và tivi */
   html.sim-full{overflow:hidden} html.sim-full .toast{z-index:45}
@@ -496,7 +499,7 @@
   <section class="card" id="liveSec" data-tab="live">
     <div class="live-hd">
       <h2 class="h2i"><span class="onair" id="onair"><i></i>LIVE</span>Trực tiếp quay số Keno</h2>
-      <a href="https://www.twitch.tv/quaysomothuong" target="_blank" rel="noopener">Mở trên Twitch ↗</a>
+      <a href="https://www.twitch.tv/keno_vietlott" target="_blank" rel="noopener">Mở trên Twitch ↗</a>
       <div class="seg mode" id="liveMode" role="group" aria-label="Chế độ xem">
         <button data-mode="live" aria-pressed="true">Xem trực tiếp</button><button data-mode="sim" aria-pressed="false">Trực tiếp giả lập</button>
       </div>
@@ -506,7 +509,7 @@
         <iframe id="twitch" title="Trực tiếp quay số Keno" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <div class="sim" id="sim" hidden>
           <div class="sim-hd"><b id="simId">Kỳ —</b><span id="simStatus" role="status">Đang tải…</span><span class="sim-next">Kỳ sau <b id="simNext">--:--</b></span></div>
-          <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-god" id="simGod" aria-hidden="true"><i></i><img src="/than-tai.svg" alt=""><b></b><span></span></div></div>
+          <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-god" id="simGod" aria-hidden="true"><i></i><img src="/than-tai.svg" alt=""><b></b><span></span></div><button id="simTap" type="button" hidden>🔊 Chạm để bật tiếng</button></div>
           <div class="sim-board" id="simBoard"></div>
           <div class="sim-cnt" id="simCnt"></div>
           <div class="sim-ft"><span>Màn hình mô phỏng</span><span class="sim-btns"><button id="simSnd" type="button" aria-pressed="true">Âm thanh: Bật</button><button id="simFull" type="button" aria-pressed="false" title="Phím F hoặc nháy đúp chuột">Toàn màn hình</button><button id="simBtn" type="button" hidden>Bỏ qua</button></span></div>
@@ -530,7 +533,7 @@
         </div>
       </aside>
     </div>
-    <p class="muted small" id="noteLive" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>quaysomothuong</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+    <p class="muted small" id="noteLive" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>keno_vietlott</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
     <p class="muted small" id="noteSim" style="margin:12px 0 0" hidden>Đây là màn hình <b>mô phỏng</b>, không phải hình ảnh quay số thật của Vietlott. 20 số là kết quả thật của kỳ quay nên màn quay bắt đầu khi đã có kết quả, thường sau giờ quay khoảng 1–2 phút. Vietlott không công bố thứ tự ra số, nên thứ tự bóng rơi ở đây là ngẫu nhiên.</p>
   </section>
 
@@ -802,7 +805,7 @@ function setupPlayer(){
   $('#onair').lastChild.textContent = sim ? 'MÔ PHỎNG' : on ? 'LIVE' : 'NGOÀI GIỜ';
   if (sim) return;
   const f = $('#twitch');
-  if (!f.src) f.src = `https://player.twitch.tv/?channel=quaysomothuong&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
+  if (!f.src) f.src = `https://player.twitch.tv/?channel=keno_vietlott&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
 }
 
 function tick(){
@@ -866,7 +869,7 @@ const Song = (() => {
       if (want) sync(true);
     },
     prime(){                                      // gọi lúc người xem chạm: điện thoại chỉ cho tự phát về sau nếu đã phát một lần khi chạm
-      if (!el || primed) return;
+      if (!el || (primed && !(want && el.paused))) return;
       el.play().then(() => { primed = true; if (!want) el.pause(); }).catch(() => {});
     },
     get live(){ return !!el && !el.paused && el.readyState > 2; },
@@ -877,7 +880,7 @@ const Song = (() => {
 
 // ===== Âm thanh màn giả lập (tiếng lồng cầu tự tổng hợp bằng Web Audio, giọng đọc từ doc-so.mp3) =====
 const Snd = (() => {
-  let on = localStorage.getItem('keno.snd') !== '0', ac = null, out = null, trim = null, noise = null, spinNode = null, rattle = 0, voice = null, loading = false, talk = null, beat = 0;
+  let on = localStorage.getItem('keno.snd2') !== '0', ac = null, out = null, trim = null, noise = null, spinNode = null, rattle = 0, voice = null, loading = false, talk = null, beat = 0, onState = null;
   function ready(){
     if (!on) return false;
     if (!ac){
@@ -885,6 +888,9 @@ const Snd = (() => {
       ac = new C(); out = ac.createGain(); out.gain.value = .8;
       const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .15;
       trim = ac.createGain(); trim.gain.value = .49; out.connect(lim).connect(trim).connect(ac.destination);   // chặn đỉnh để loa không rè
+      // iPhone: phát như trình phát nhạc, không bị nút gạt im lặng tắt tiếng
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      ac.onstatechange = () => onState?.();
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
@@ -894,7 +900,7 @@ const Snd = (() => {
       fetch('/doc-so.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { voice = b; })
         .catch(() => { setTimeout(() => { loading = false; }, 15000); });
     }
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac.state !== 'running') ac.resume().catch(() => {});
     return ac.state === 'running';
   }
   function tone(f, at, len, vol, type = 'sine', to){
@@ -952,7 +958,9 @@ const Snd = (() => {
   }
   return {
     get on(){ return on; },
-    set(v){ on = v; localStorage.setItem('keno.snd', v ? '1' : '0'); if (!v) stopSpin(); else ready(); },
+    get locked(){ return on && ac?.state !== 'running'; },   // trình duyệt còn chặn tiếng vì chưa được chạm
+    watch(f){ onState = f; },
+    set(v){ on = v; localStorage.setItem('keno.snd2', v ? '1' : '0'); if (!v) stopSpin(); else ready(); },
     unlock(){ const r = ready(); if (on) Song.prime(); return r; },
     startSpin, stopSpin,
     intro(){ if (!ready()) return; startMusic(); for (let i = 0; i < 14; i++) tone(170, i * .07, .06, .05 + i * .012, 'triangle'); say(0, 1); },
@@ -1101,19 +1109,22 @@ const Sim = (() => {
     } else if (!cur || cur.id !== latest.id || waiting) show(latest);
   }
   const sndLabel = () => { $('#simSnd').setAttribute('aria-pressed', Snd.on); $('#simSnd').textContent = 'Âm thanh: ' + (Snd.on ? 'Bật' : 'Tắt'); };
-  $('#simSnd').onclick = () => { Snd.set(!Snd.on); sndLabel(); if (Snd.on && (playing || waiting)) Snd.startSpin(); if (Snd.on && playing) Snd.music(); };
-  sndLabel();
-  // trình duyệt chỉ cho phát tiếng sau khi người xem đã chạm vào trang
-  let heard = false;
-  const touched = () => {
-    if (liveMode !== 'sim' || !Snd.on) return;
-    Snd.unlock(); if (heard) return; heard = true;
-    setTimeout(() => { if (playing || waiting) Snd.startSpin(); if (playing) Snd.music(); }, 150);
-  };
-  addEventListener('pointerup', touched); addEventListener('keyup', touched);   // keyup: điều khiển tivi, bàn phím
+  // Trình duyệt chặn tiếng cho tới khi người xem chạm vào trang: hiện nút nhắc, chạm ở đâu cũng bật được
+  function sound(){
+    sndLabel(); $('#simTap').hidden = liveMode !== 'sim' || !Snd.locked;
+    if (liveMode === 'sim' && Snd.on && !Snd.locked && (playing || waiting)){ Snd.startSpin(); if (playing) Snd.music(); }
+  }
+  let wasLocked = false;
+  addEventListener('pointerdown', () => { wasLocked = Snd.locked; }, true);
+  addEventListener('keydown', () => { wasLocked = Snd.locked; }, true);
+  const touched = () => { if (liveMode === 'sim' && Snd.on) Snd.unlock(); };
+  for (const e of ['pointerup', 'touchend', 'click', 'keyup']) addEventListener(e, touched);   // 'click' chạy sau khi đã đổi sang giả lập
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) touched(); });   // iPhone ngắt tiếng khi rời trang
+  $('#simSnd').onclick = () => { if (!wasLocked) Snd.set(!Snd.on); wasLocked = false; sound(); };   // đang bị chặn thì bấm là bật tiếng, không phải tắt
+  Snd.watch(sound);
   if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(cv);      // đổi cỡ khung thì vẽ lại lồng cầu cho nét
   $('#simBtn').onclick = () => { if (playing) stop(); };
-  return { play, stop, tick, reset(){ cur = null; waiting = false; }, get playing(){ return playing; } };
+  return { play, stop, tick, sound(){ touched(); sound(); }, reset(){ cur = null; waiting = false; }, get playing(){ return playing; } };
 })();
 
 // ===== Phóng to màn giả lập (máy tính, tivi) =====
@@ -1158,7 +1169,7 @@ function setLiveMode(m){
   if (sim) f.removeAttribute('src');              // tắt hẳn Twitch khi xem giả lập
   $('.live-hd a').hidden = sim; $('#noteLive').hidden = sim; $('#noteSim').hidden = !sim;
   Sim.stop(); Sim.reset(); Snd.stopSpin();
-  setupPlayer(); tick();
+  setupPlayer(); tick(); Sim.sound();
 }
 document.querySelectorAll('#liveMode button').forEach(b => b.onclick = () => { if (b.dataset.mode !== liveMode) setLiveMode(b.dataset.mode); });
 
