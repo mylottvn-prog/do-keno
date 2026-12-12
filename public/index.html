@@ -437,6 +437,9 @@
   .sim-ft button{padding:5px 12px;font-size:max(12px,1.9cqw);font-weight:700;color:#7a1d00;background:#ffd23f;border:none;white-space:nowrap}
   .sim-ft button[hidden]{display:none}
   .sim-btns{display:flex;gap:6px}
+  .song{display:flex;gap:14px;align-items:center;margin-top:12px} .song[hidden]{display:none} .song p{margin:4px 0 0}
+  .song-v{flex:none;width:356px;height:200px;border-radius:12px;overflow:hidden;background:#000} .song-v iframe{display:block;width:100%;height:100%;border:0}
+  @media (max-width:768px){.song{flex-direction:column;align-items:stretch;gap:8px}.song-v{width:100%}}
   #simSnd{background:rgba(255,255,255,.14);color:#fff}
   #simSnd[aria-pressed="false"]{color:#ffdcc4;background:rgba(0,0,0,.25)}
   @media (max-width:768px){
@@ -517,6 +520,10 @@
       </aside>
     </div>
     <p class="muted small" id="noteLive" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>quaysomothuong</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+    <div class="song" id="song" hidden>
+      <div class="song-v"><div id="songYt"></div></div>
+      <div class="small"><b>Nhạc nền quay thưởng</b><p class="muted">Tự phát khi lồng cầu quay và dừng khi quay xong. Nếu chưa nghe thấy nhạc, hãy bấm nút phát trên video một lần.</p></div>
+    </div>
     <p class="muted small" id="noteSim" style="margin:12px 0 0" hidden>Đây là màn hình <b>mô phỏng</b>, không phải hình ảnh quay số thật của Vietlott. 20 số là kết quả thật của kỳ quay nên màn quay bắt đầu khi đã có kết quả, thường sau giờ quay khoảng 1–2 phút. Vietlott không công bố thứ tự ra số, nên thứ tự bóng rơi ở đây là ngẫu nhiên.</p>
   </section>
 
@@ -835,6 +842,32 @@ function updateLive(prevId){
   }
   tick();
 }
+// ===== Nhạc nền: trình phát YouTube nhúng (phải để video hiện trên trang theo quy định của YouTube) =====
+const Song = (() => {
+  const ID = 'atq9S7pp1rQ', LOUD = 40, SOFT = 15;
+  let yt = null, ok = false, want = false, live = false, duckT = 0;
+  function load(){
+    if (window.YT || document.getElementById('ytApi')) return;
+    window.onYouTubeIframeAPIReady = () => {
+      yt = new YT.Player('songYt', { width: '100%', height: '100%', videoId: ID, playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: ID },
+        events: { onReady(){ ok = true; yt.setVolume(LOUD); sync(true); }, onStateChange(e){ live = e.data === 1; }, onError(){ ok = live = false; } } });
+    };
+    const el = document.createElement('script'); el.id = 'ytApi'; el.src = 'https://www.youtube.com/iframe_api';
+    el.onerror = () => el.remove(); document.head.append(el);
+  }
+  function sync(restart){
+    if (!ok) return;
+    if (want && !document.hidden){ if (restart) yt.seekTo(0, true); yt.playVideo(); } else yt.pauseVideo();
+  }
+  document.addEventListener('visibilitychange', () => { if (want) sync(false); });   // sang tab khác thì tạm dừng
+  return {
+    load, get live(){ return live; },
+    start(){ if (want) return; want = true; sync(true); },
+    stop(){ if (!want) return; want = false; sync(false); },
+    duck(ms){ if (!ok) return; yt.setVolume(SOFT); clearTimeout(duckT); duckT = setTimeout(() => yt.setVolume(LOUD), ms); }
+  };
+})();
+
 // ===== Âm thanh màn giả lập (tự tổng hợp bằng Web Audio, không dùng file nhạc) =====
 const Snd = (() => {
   let on = localStorage.getItem('keno.snd') !== '0', ac = null, out = null, noise = null, spinNode = null, rattle = 0, voice = null, loading = false, talk = null, beat = 0;
@@ -871,7 +904,7 @@ const Snd = (() => {
   function hush(){ if (talk){ try { talk.stop(); } catch {} talk = null; } }
   function say(i, at = 0){
     if (!ready() || !voice) return;
-    hush();
+    hush(); Song.duck(at * 1000 + 1250);
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voice; g.gain.value = 1.5;
     s.connect(g).connect(out); s.start(ac.currentTime + at, i * 1.5, 1.45); talk = s;
   }
@@ -886,7 +919,7 @@ const Snd = (() => {
     stopMusic(); let k = 0;
     const bass = [131, 131, 156, 131, 175, 156, 147, 117], arp = [523, 622, 784, 622];
     beat = setInterval(() => {
-      if (document.hidden || !ready()) return;
+      if (document.hidden || Song.live || !ready()) return;   // đã có nhạc YouTube thì thôi nhạc tổng hợp
       if (k % 2 === 0) tone(bass[(k >> 1) % 8], 0, .26, .13, 'triangle');
       tone(arp[k % 4], 0, .1, .028, 'square');
       if (k % 4 === 2) hiss(0, .06, .05, 6000, 7000);
@@ -894,13 +927,14 @@ const Snd = (() => {
     }, 212);
   }
   function stopSpin(){
-    stopMusic(); hush();
+    stopMusic(); hush(); Song.stop();
     clearInterval(rattle); rattle = 0;
     if (!spinNode) return;
     const { s, g } = spinNode, t = ac.currentTime; spinNode = null;
     g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .15); s.stop(t + .8);
   }
   function startSpin(){                           // tiếng gió lồng cầu + lách cách
+    if (on) Song.start();
     if (!ready() || spinNode) return;
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 420;
@@ -1079,7 +1113,7 @@ function setLiveMode(m){
   $('.player').classList.toggle('is-sim', sim);
   $('#sim').hidden = !sim; f.hidden = sim;
   if (sim) f.removeAttribute('src');              // tắt hẳn Twitch khi xem giả lập
-  $('.live-hd a').hidden = sim; $('#noteLive').hidden = sim; $('#noteSim').hidden = !sim;
+  $('.live-hd a').hidden = sim; $('#noteLive').hidden = sim; $('#noteSim').hidden = $('#song').hidden = !sim; if (sim) Song.load();
   Sim.stop(); Sim.reset(); Snd.stopSpin();
   setupPlayer(); tick();
 }
