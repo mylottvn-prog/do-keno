@@ -325,7 +325,19 @@ http.createServer(async (req, res) => {
     if (!fp.startsWith(path.join(__dirname, 'public'))) return send(res, 403, { error: 'forbidden' });
     fs.readFile(fp, (err, buf) => {
       if (err) return send(res, 404, { error: 'Không tìm thấy' });
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream', ...(fp.endsWith('.mp3') && { 'Cache-Control': 'public, max-age=604800' }) });
+      const head = { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' };
+      if (fp.endsWith('.mp3')) {
+        Object.assign(head, { 'Cache-Control': 'public, max-age=604800', 'Accept-Ranges': 'bytes' });
+        const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');   // iPhone/Safari chỉ phát nhạc khi máy chủ trả được từng đoạn
+        if (m && (m[1] || m[2])) {
+          const a = m[1] ? +m[1] : Math.max(0, buf.length - +m[2]);
+          const b = m[1] && m[2] ? Math.min(+m[2], buf.length - 1) : buf.length - 1;
+          if (a > b) { res.writeHead(416, { 'Content-Range': `bytes */${buf.length}` }); return res.end(); }
+          res.writeHead(206, { ...head, 'Content-Range': `bytes ${a}-${b}/${buf.length}`, 'Content-Length': b - a + 1 });
+          return res.end(buf.subarray(a, b + 1));
+        }
+      }
+      res.writeHead(200, { ...head, 'Content-Length': buf.length });
       res.end(buf);
     });
   } catch (e) {
