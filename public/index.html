@@ -437,7 +437,7 @@
   .sim-ft button{padding:5px 12px;font-size:max(12px,1.9cqw);font-weight:700;color:#7a1d00;background:#ffd23f;border:none;white-space:nowrap}
   .sim-ft button[hidden]{display:none}
   .sim-btns{display:flex;gap:6px}
-  #simSnd{background:rgba(255,255,255,.14);color:#fff}
+  #simSnd,#simFull{background:rgba(255,255,255,.14);color:#fff}
   #simSnd[aria-pressed="false"]{color:#ffdcc4;background:rgba(0,0,0,.25)}
   @media (max-width:768px){
     .player.is-sim{aspect-ratio:1/1.02}
@@ -449,6 +449,20 @@
     .sim-board span{height:auto;width:100%}
     .sim-cnt{grid-template-columns:1fr 1fr;align-content:center;gap:5px} .sim-cnt div:last-child{grid-column:1/-1}
     .sim-god{--g:34cqw}
+  }
+  /* toàn màn hình cho máy tính và tivi */
+  html.sim-full{overflow:hidden} html.sim-full .toast{z-index:45}
+  html.sim-full .sim{position:fixed;z-index:40;gap:1.6vh 2vw;padding:2.5vh max(2.5vw,calc((100vw - 185vh)/2))}
+  html.sim-full .sim{grid-template-columns:36% minmax(0,1fr)}
+  @media (min-width:769px) and (max-aspect-ratio:8/5){html.sim-full .sim-board{grid-template-columns:repeat(5,minmax(0,1fr))} html.sim-full .sim-board span{height:auto;width:min(100%,14vh);align-self:center}}
+  html.sim-full .sim-ft button{padding:.5em 1.1em;border-radius:10px} html.sim-full .sim-ft{font-size:max(12px,1.3cqw)} html.sim-full .sim-ft button{font-size:max(13px,1.3cqw)}
+  html.sim-full .sim-ft button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+  @media (max-width:768px){html:not(.sim-full) #simFull{display:none}}
+  @supports not (width:1cqw){                     /* trình duyệt tivi đời cũ chưa có đơn vị cqw */
+    .sim-god{--g:14vw} .sim-board span{font-size:1.9vw}
+    html.sim-full .sim-god{--g:25vw} html.sim-full .sim-god span{font-size:2vw}
+    html.sim-full .sim-hd{font-size:2.1vw} html.sim-full .sim-hd > b{font-size:2.8vw} html.sim-full .sim-board span{font-size:3.2vw}
+    html.sim-full .sim-cnt{font-size:1.8vw;gap:1vw} html.sim-full .sim-cnt b{font-size:2.5vw} html.sim-full .sim-ft,html.sim-full .sim-ft button{font-size:1.3vw}
   }
   @media (prefers-reduced-motion:reduce){.sim-god.go,.sim-god.go img,.sim-board span.new{animation:none}.sim-god.go{opacity:1}}
 </style>
@@ -495,7 +509,7 @@
           <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-god" id="simGod" aria-hidden="true"><i></i><img src="/than-tai.svg" alt=""><b></b><span></span></div></div>
           <div class="sim-board" id="simBoard"></div>
           <div class="sim-cnt" id="simCnt"></div>
-          <div class="sim-ft"><span>Màn hình mô phỏng</span><span class="sim-btns"><button id="simSnd" type="button" aria-pressed="true">Âm thanh: Bật</button><button id="simBtn" type="button">Xem lại kỳ này</button></span></div>
+          <div class="sim-ft"><span>Màn hình mô phỏng</span><span class="sim-btns"><button id="simSnd" type="button" aria-pressed="true">Âm thanh: Bật</button><button id="simFull" type="button" aria-pressed="false" title="Phím F hoặc nháy đúp chuột">Toàn màn hình</button><button id="simBtn" type="button" hidden>Bỏ qua</button></span></div>
         </div>
       </div>
       <aside class="side">
@@ -1043,7 +1057,7 @@ const Sim = (() => {
     const s = [...j.numbers].sort((a, b) => a - b);
     board(s); fill(s); motion(false);
     status(`Kết quả quay lúc ${j.time || ''} ${j.date}`.replace('  ', ' '));
-    $('#simBtn').hidden = false; $('#simBtn').textContent = 'Xem lại kỳ này';
+    $('#simBtn').hidden = true;
   }
   async function play(j){                         // quay từng bóng; xong hoặc bị bỏ qua đều kết thúc bằng show()
     const STEP = reduce && !Snd.on ? 250 : 1700;  // ms cho mỗi bóng, đủ để đọc hết con số
@@ -1051,7 +1065,7 @@ const Sim = (() => {
     const order = [...j.numbers];
     for (let i = order.length - 1; i > 0; i--){ const k = Math.floor(Math.random() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
     $('#simId').textContent = `Kỳ #${j.id}`;
-    $('#simBtn').hidden = false; $('#simBtn').textContent = 'Bỏ qua';
+    $('#simBtn').hidden = false;
     board([]); fill(); motion(true); status('Lồng cầu đang quay…'); Snd.intro();
     await pause(STEP < 1000 ? 200 : 2400);
     const god = $('#simGod'); god.style.setProperty('--st', STEP * .95 + 'ms');
@@ -1091,16 +1105,51 @@ const Sim = (() => {
   sndLabel();
   // trình duyệt chỉ cho phát tiếng sau khi người xem đã chạm vào trang
   let heard = false;
-  addEventListener('pointerup', () => {
+  const touched = () => {
     if (liveMode !== 'sim' || !Snd.on) return;
     Snd.unlock(); if (heard) return; heard = true;
     setTimeout(() => { if (playing || waiting) Snd.startSpin(); if (playing) Snd.music(); }, 150);
-  });
-  $('#simBtn').onclick = () => playing ? stop() : cur && play(cur);
+  };
+  addEventListener('pointerup', touched); addEventListener('keyup', touched);   // keyup: điều khiển tivi, bàn phím
+  if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(cv);      // đổi cỡ khung thì vẽ lại lồng cầu cho nét
+  $('#simBtn').onclick = () => { if (playing) stop(); };
   return { play, stop, tick, reset(){ cur = null; waiting = false; }, get playing(){ return playing; } };
 })();
 
+// ===== Phóng to màn giả lập (máy tính, tivi) =====
+const Full = (() => {
+  const root = document.documentElement, btn = $('#simFull');
+  const native = () => document.fullscreenElement || document.webkitFullscreenElement;
+  let on = false, lock = null;
+  async function awake(){                         // giữ màn hình không tự tắt khi đang xem
+    try { if (on && !document.hidden && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch {}
+    if (!on && lock){ lock.release().catch(() => {}); lock = null; }
+  }
+  function apply(v){
+    on = v; root.classList.toggle('sim-full', v);
+    btn.textContent = v ? 'Thu nhỏ' : 'Toàn màn hình'; btn.setAttribute('aria-pressed', v); awake();
+  }
+  function set(v){
+    if (v === on || (v && liveMode !== 'sim')) return;
+    apply(v);                                     // vẫn phủ kín trang nếu trình duyệt không cho toàn màn hình thật
+    try {
+      const p = v ? (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root) : native() && (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      p?.catch?.(() => {});
+    } catch {}
+  }
+  for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (!native() && on) apply(false); });
+  document.addEventListener('visibilitychange', () => { if (on) awake(); });
+  btn.onclick = () => set(!on);
+  $('#sim').ondblclick = e => { if (!e.target.closest('button')) set(!on); };
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && on) set(false);
+    else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !e.target.closest?.('input,select,textarea,[contenteditable]')) set(!on);
+  });
+  return { set, get on(){ return on; } };
+})();
+
 function setLiveMode(m){
+  if (m !== 'sim') Full.set(false);
   liveMode = m; localStorage.setItem('keno.mode', m);
   const sim = m === 'sim', f = $('#twitch');
   document.querySelectorAll('#liveMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
