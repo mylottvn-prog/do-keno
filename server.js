@@ -288,7 +288,7 @@ function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -325,7 +325,7 @@ http.createServer(async (req, res) => {
     if (!fp.startsWith(path.join(__dirname, 'public'))) return send(res, 403, { error: 'forbidden' });
     fs.readFile(fp, (err, buf) => {
       if (err) return send(res, 404, { error: 'Không tìm thấy' });
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream', ...(fp.endsWith('.mp3') && { 'Cache-Control': 'public, max-age=604800' }) });
       res.end(buf);
     });
   } catch (e) {

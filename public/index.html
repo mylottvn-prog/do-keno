@@ -413,11 +413,17 @@
   .sim-next{white-space:nowrap} .sim-next b{font-variant-numeric:tabular-nums;color:#ffd23f}
   .sim-globe{grid-area:gl;position:relative;min-width:0;min-height:0}
   .sim-globe canvas{position:absolute;inset:0;width:100%;height:100%}
-  .sim-big{position:absolute;left:50%;top:50%;width:17cqw;height:17cqw;margin:-8.5cqw 0 0 -8.5cqw;border-radius:50%;background:var(--gold);color:#7a1d00;
-    display:flex;align-items:center;justify-content:center;font-size:8cqw;font-weight:900;opacity:0;box-shadow:0 1cqw 4cqw rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
-  .sim-big.go{animation:simBig var(--st,.75s) ease both}
-  .sim-big.hit{background:var(--grad);color:#fff}
-  @keyframes simBig{0%{transform:scale(.15);opacity:0}30%{transform:scale(1.08);opacity:1}72%{transform:scale(1);opacity:1}100%{transform:translateX(70%) scale(.35);opacity:0}}
+  .sim-god{--g:27cqw;position:absolute;left:50%;top:46%;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);opacity:0;pointer-events:none;z-index:2}
+  .sim-god i{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,120,.85) 0,rgba(255,190,40,.35) 45%,transparent 70%)}
+  .sim-god img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.55))}
+  .sim-god b{position:absolute;right:-16%;bottom:-10%;width:56%;height:56%;border-radius:50%;background:var(--gold);color:#7a1d00;display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--g)*.31);font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 0 0 .5cqw #fff,0 1cqw 3cqw rgba(0,0,0,.5)}
+  .sim-god.hit b{background:var(--grad);color:#fff}
+  .sim-god span{position:absolute;left:50%;top:-13%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#b3000e;font-weight:800;font-size:max(12px,2.2cqw);line-height:1.2;padding:.25em .7em;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .sim-god.go{animation:simGod var(--st,1.6s) ease both}
+  .sim-god.go img{animation:simTalk .34s ease-in-out .3s 3 alternate}
+  @keyframes simGod{0%{transform:translateY(35%) scale(.08) rotate(-200deg);opacity:0}20%{transform:translateY(-4%) scale(1.12) rotate(8deg);opacity:1}28%,72%{transform:none;opacity:1}100%{transform:translate(95%,-25%) scale(.15) rotate(25deg);opacity:0}}
+  @keyframes simTalk{to{transform:translateY(-5%) rotate(-5deg)}}
   .sim-board{grid-area:bd;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:1.2cqh 1cqw;min-height:0}
   .sim-board span{height:100%;max-width:100%;aspect-ratio:1;justify-self:center;border-radius:50%;display:flex;align-items:center;justify-content:center;min-height:0;
     font-size:max(13px,3.5cqw);font-weight:800;font-variant-numeric:tabular-nums;border:1px dashed rgba(255,255,255,.3);background:rgba(0,0,0,.18)}
@@ -442,9 +448,9 @@
     .sim-board{grid-template-columns:repeat(10,1fr);grid-template-rows:auto auto;gap:5px 3px}
     .sim-board span{height:auto;width:100%}
     .sim-cnt{grid-template-columns:1fr 1fr;align-content:center;gap:5px} .sim-cnt div:last-child{grid-column:1/-1}
-    .sim-big{width:24cqw;height:24cqw;margin:-12cqw 0 0 -12cqw;font-size:11cqw}
+    .sim-god{--g:34cqw}
   }
-  @media (prefers-reduced-motion:reduce){.sim-big.go,.sim-board span.new{animation:none}}
+  @media (prefers-reduced-motion:reduce){.sim-god.go,.sim-god.go img,.sim-board span.new{animation:none}.sim-god.go{opacity:1}}
 </style>
 </head>
 <body>
@@ -486,7 +492,7 @@
         <iframe id="twitch" title="Trực tiếp quay số Keno" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <div class="sim" id="sim" hidden>
           <div class="sim-hd"><b id="simId">Kỳ —</b><span id="simStatus" role="status">Đang tải…</span><span class="sim-next">Kỳ sau <b id="simNext">--:--</b></span></div>
-          <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-big" id="simBig" aria-hidden="true"></div></div>
+          <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-god" id="simGod" aria-hidden="true"><i></i><img src="/than-tai.svg" alt=""><b></b><span></span></div></div>
           <div class="sim-board" id="simBoard"></div>
           <div class="sim-cnt" id="simCnt"></div>
           <div class="sim-ft"><span>Màn hình mô phỏng</span><span class="sim-btns"><button id="simSnd" type="button" aria-pressed="true">Âm thanh: Bật</button><button id="simBtn" type="button">Xem lại kỳ này</button></span></div>
@@ -595,7 +601,7 @@
     </details>
   </section>
 </main>
-<footer><img src="/than-tai.svg" alt="">Dò Keno — công cụ tham khảo, không phải trang chính thức của Vietlott. Kết quả lấy từ vietlott.vn; hãy đối chiếu vé tại điểm bán.</footer>
+<footer><img src="/than-tai.svg" alt="">Dò Keno — công cụ tham khảo, không phải trang chính thức của Vietlott. Kết quả lấy từ vietlott.vn; hãy đối chiếu vé tại điểm bán.<br><small>Giọng đọc số tổng hợp bằng Piper, giọng <a href="https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus" target="_blank" rel="noopener">VAIS-1000</a> (CC BY 4.0), đã chỉnh cao độ.</small></footer>
 <nav class="tabbar m-only" id="tabbar">
   <button data-t="live"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Live</button>
   <button data-t="play"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="2.5" fill="currentColor"/><circle cx="7" cy="17" r="2.5" fill="currentColor"/></svg>Dò vé</button>
@@ -831,14 +837,21 @@ function updateLive(prevId){
 }
 // ===== Âm thanh màn giả lập (tự tổng hợp bằng Web Audio, không dùng file nhạc) =====
 const Snd = (() => {
-  let on = localStorage.getItem('keno.snd') !== '0', ac = null, out = null, noise = null, spinNode = null, rattle = 0;
+  let on = localStorage.getItem('keno.snd') !== '0', ac = null, out = null, noise = null, spinNode = null, rattle = 0, voice = null, loading = false, talk = null, beat = 0;
   function ready(){
     if (!on) return false;
     if (!ac){
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
-      ac = new C(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
+      ac = new C(); out = ac.createGain(); out.gain.value = .8;
+      const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .15;
+      const trim = ac.createGain(); trim.gain.value = .8; out.connect(lim).connect(trim).connect(ac.destination);   // chặn đỉnh để loa không rè
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (!voice && !loading){                     // giọng đọc: 82 câu, mỗi câu một ô 1,5 giây (0 = mở màn, 1–80 = đọc số, 81 = lời chúc)
+      loading = true;
+      fetch('/doc-so.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { voice = b; })
+        .catch(() => { setTimeout(() => { loading = false; }, 15000); });
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     return ac.state === 'running';
@@ -855,7 +868,33 @@ const Snd = (() => {
     g.gain.setValueAtTime(.12 + Math.random() * .22, t); g.gain.exponentialRampToValueAtTime(.0001, t + .045);
     s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 1.8, .05);
   }
+  function hush(){ if (talk){ try { talk.stop(); } catch {} talk = null; } }
+  function say(i, at = 0){
+    if (!ready() || !voice) return;
+    hush();
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voice; g.gain.value = 1.5;
+    s.connect(g).connect(out); s.start(ac.currentTime + at, i * 1.5, 1.45); talk = s;
+  }
+  function hiss(at, len, vol, from, to){          // tiếng gió hút bóng lên ống
+    const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + len * .6); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    s.connect(f).connect(g).connect(out); s.start(t, Math.random(), len + .02);
+  }
+  function stopMusic(){ clearInterval(beat); beat = 0; }
+  function startMusic(){                          // nhạc nền hồi hộp, nhỏ để không át giọng đọc
+    stopMusic(); let k = 0;
+    const bass = [131, 131, 156, 131, 175, 156, 147, 117], arp = [523, 622, 784, 622];
+    beat = setInterval(() => {
+      if (document.hidden || !ready()) return;
+      if (k % 2 === 0) tone(bass[(k >> 1) % 8], 0, .26, .13, 'triangle');
+      tone(arp[k % 4], 0, .1, .028, 'square');
+      if (k % 4 === 2) hiss(0, .06, .05, 6000, 7000);
+      k++;
+    }, 212);
+  }
   function stopSpin(){
+    stopMusic(); hush();
     clearInterval(rattle); rattle = 0;
     if (!spinNode) return;
     const { s, g } = spinNode, t = ac.currentTime; spinNode = null;
@@ -874,15 +913,23 @@ const Snd = (() => {
     set(v){ on = v; localStorage.setItem('keno.snd', v ? '1' : '0'); if (!v) stopSpin(); else ready(); },
     unlock(){ return ready(); },
     startSpin, stopSpin,
-    ball(i, hit){ if (!ready()) return; tone(240, 0, .12, .35, 'sine', 620); const f = 523 * Math.pow(2, (i % 10) / 12); tone(f, .1, .45, .25, 'triangle'); if (hit){ tone(f * 1.5, .2, .5, .25, 'triangle'); tone(f * 2, .3, .6, .2, 'triangle'); } },
-    end(){ if (!ready()) return; [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .5, .28, 'triangle')); [523, 659, 784, 1047].forEach(f => tone(f, .56, 1.3, .13, 'triangle')); }
+    intro(){ if (!ready()) return; startMusic(); for (let i = 0; i < 14; i++) tone(170, i * .07, .06, .05 + i * .012, 'triangle'); say(0, 1); },
+    music(){ if (ready()) startMusic(); },
+    ball(n, hit){ if (!ready()) return; hiss(0, .28, .3, 500, 3200); tone(260, .24, .12, .3, 'sine', 640); say(n, .34); if (hit) [1047, 1319, 1568].forEach((f, i) => tone(f, 1.1 + i * .08, .35, .14, 'triangle')); },
+    drop(){ if (!ready()) return; tone(880, 0, .07, .1, 'triangle'); tone(1320, .05, .16, .09, 'triangle'); },
+    end(){ if (!ready()) return; [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .5, .28, 'triangle')); [523, 659, 784, 1047].forEach(f => tone(f, .56, 1.3, .13, 'triangle')); say(81, .9); }
   };
 })();
 
 // ===== Trực tiếp giả lập: lồng cầu + bảng 20 số, dùng kết quả chính thức =====
 const Sim = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const STEP = reduce ? 250 : 800;              // ms cho mỗi bóng
+  const DIGIT = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  const words = n => {                            // 7 → "không bảy", 21 → "hai mươi mốt"
+    const t = Math.floor(n / 10), u = n % 10;
+    if (!t) return 'không ' + DIGIT[u];
+    return (t === 1 ? 'mười' : DIGIT[t] + ' mươi') + (u ? ' ' + (u === 5 ? 'lăm' : t > 1 && u === 1 ? 'mốt' : t > 1 && u === 4 ? 'tư' : DIGIT[u]) : '');
+  };
   const cv = $('#simCv'), cx = cv.getContext('2d');
   let balls = [], spin = false, raf = 0, idleUntil = 0;
   let run = 0, playing = false, cur = null, waiting = false, wake = null;
@@ -963,7 +1010,7 @@ const Sim = (() => {
 
   function show(j){                               // hiện sẵn kết quả, không quay
     cur = j; waiting = false;
-    $('#simBig').className = 'sim-big';
+    $('#simGod').className = 'sim-god';
     $('#simId').textContent = `Kỳ #${j.id}`;
     const s = [...j.numbers].sort((a, b) => a - b);
     board(s); fill(s); motion(false);
@@ -971,27 +1018,31 @@ const Sim = (() => {
     $('#simBtn').hidden = false; $('#simBtn').textContent = 'Xem lại kỳ này';
   }
   async function play(j){                         // quay từng bóng; xong hoặc bị bỏ qua đều kết thúc bằng show()
+    const STEP = reduce && !Snd.on ? 250 : 1700;  // ms cho mỗi bóng, đủ để đọc hết con số
     stop(); const me = run; playing = true; waiting = false; cur = j;
     const order = [...j.numbers];
     for (let i = order.length - 1; i > 0; i--){ const k = Math.floor(Math.random() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
     $('#simId').textContent = `Kỳ #${j.id}`;
     $('#simBtn').hidden = false; $('#simBtn').textContent = 'Bỏ qua';
-    board([]); fill(); motion(true); status('Lồng cầu đang quay…');
-    await pause(reduce ? 200 : 1800);
-    const bigEl = $('#simBig'); bigEl.style.setProperty('--st', STEP * .95 + 'ms');
+    board([]); fill(); motion(true); status('Lồng cầu đang quay…'); Snd.intro();
+    await pause(STEP < 1000 ? 200 : 2400);
+    const god = $('#simGod'); god.style.setProperty('--st', STEP * .95 + 'ms');
     const m = mine();
     for (let i = 0; i < 20 && me === run; i++){
       const n = order[i];
       status(`Bóng thứ ${i + 1}/20`);
       balls = balls.filter(b => b.n !== n);
-      bigEl.textContent = p2(n); bigEl.className = 'sim-big' + (m.has(n) ? ' hit' : ''); void bigEl.offsetWidth; bigEl.classList.add('go');
-      await pause(STEP * .7);
+      god.querySelector('b').textContent = p2(n); god.querySelector('span').textContent = 'Số ' + words(n);
+      god.className = 'sim-god' + (m.has(n) ? ' hit' : ''); void god.offsetWidth; god.classList.add('go'); Snd.ball(n, m.has(n));
+      await pause(STEP * .8);
       if (me !== run) break;
-      board(order.slice(0, i + 1), i); Snd.ball(i, m.has(n));
-      await pause(STEP * .3);
+      board(order.slice(0, i + 1), i); Snd.drop();
+      await pause(STEP * .2);
     }
-    if (me === run){ playing = false; Snd.end(); }
-    if (me === run || !playing) show(j);
+    const done = me === run;
+    if (done) playing = false;
+    if (done || !playing) show(j);
+    if (done) Snd.end();                          // sau show(), vì show() tắt tiếng lồng cầu và giọng đọc
   }
   function wait(id){                              // đã đến giờ quay, chờ kết quả chính thức
     waiting = true; $('#simId').textContent = `Kỳ #${id}`;
@@ -1008,10 +1059,15 @@ const Sim = (() => {
     } else if (!cur || cur.id !== latest.id || waiting) show(latest);
   }
   const sndLabel = () => { $('#simSnd').setAttribute('aria-pressed', Snd.on); $('#simSnd').textContent = 'Âm thanh: ' + (Snd.on ? 'Bật' : 'Tắt'); };
-  $('#simSnd').onclick = () => { Snd.set(!Snd.on); sndLabel(); if (Snd.on && (playing || waiting)) Snd.startSpin(); };
+  $('#simSnd').onclick = () => { Snd.set(!Snd.on); sndLabel(); if (Snd.on && (playing || waiting)) Snd.startSpin(); if (Snd.on && playing) Snd.music(); };
   sndLabel();
   // trình duyệt chỉ cho phát tiếng sau khi người xem đã chạm vào trang
-  addEventListener('pointerup', () => { if (liveMode === 'sim' && Snd.on){ Snd.unlock(); if (playing || waiting) setTimeout(() => (playing || waiting) && Snd.startSpin(), 150); } });
+  let heard = false;
+  addEventListener('pointerup', () => {
+    if (liveMode !== 'sim' || !Snd.on) return;
+    Snd.unlock(); if (heard) return; heard = true;
+    setTimeout(() => { if (playing || waiting) Snd.startSpin(); if (playing) Snd.music(); }, 150);
+  });
   $('#simBtn').onclick = () => playing ? stop() : cur && play(cur);
   return { play, stop, tick, reset(){ cur = null; waiting = false; }, get playing(){ return playing; } };
 })();
