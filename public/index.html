@@ -399,6 +399,49 @@
     .r5row .nums .ball{width:100%;height:auto;aspect-ratio:1;font-size:12px}
     .seg button{padding:6px 9px}
   }
+  /* ===== Trực tiếp giả lập ===== */
+  .seg.mode button{padding:8px 14px;font-weight:600}
+  .seg.mode button[aria-pressed="true"]{background:var(--grad);color:#fff;font-weight:700}
+  .seg.mode button:focus-visible,.sim-ft button:focus-visible{outline:2px solid #ffd23f;outline-offset:-2px}
+  .onair.mock{background:#9a5b00}
+  .sim{position:absolute;inset:0;container-type:size;color:#fff;background:radial-gradient(circle at 24% 48%,#c3202a 0,#7d0a12 45%,#3d0408 100%);
+    display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto 1fr auto auto;grid-template-areas:"hd hd" "gl bd" "gl ct" "ft ft";gap:10px 14px;padding:12px 14px}
+  .sim[hidden]{display:none}
+  .sim-hd{grid-area:hd;display:flex;align-items:center;gap:2cqw;font-size:max(12px,2.3cqw)}
+  .sim-hd > b{font-size:max(14px,3cqw);color:#ffd23f;white-space:nowrap}
+  .sim-hd #simStatus{flex:1;min-width:0}
+  .sim-next{white-space:nowrap} .sim-next b{font-variant-numeric:tabular-nums;color:#ffd23f}
+  .sim-globe{grid-area:gl;position:relative;min-width:0;min-height:0}
+  .sim-globe canvas{position:absolute;inset:0;width:100%;height:100%}
+  .sim-big{position:absolute;left:50%;top:50%;width:17cqw;height:17cqw;margin:-8.5cqw 0 0 -8.5cqw;border-radius:50%;background:var(--gold);color:#7a1d00;
+    display:flex;align-items:center;justify-content:center;font-size:8cqw;font-weight:900;opacity:0;box-shadow:0 1cqw 4cqw rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+  .sim-big.go{animation:simBig var(--st,.75s) ease both}
+  .sim-big.hit{background:var(--grad);color:#fff}
+  @keyframes simBig{0%{transform:scale(.15);opacity:0}30%{transform:scale(1.08);opacity:1}72%{transform:scale(1);opacity:1}100%{transform:translateX(70%) scale(.35);opacity:0}}
+  .sim-board{grid-area:bd;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:1.2cqh 1cqw;min-height:0}
+  .sim-board span{height:100%;max-width:100%;aspect-ratio:1;justify-self:center;border-radius:50%;display:flex;align-items:center;justify-content:center;min-height:0;
+    font-size:max(13px,3.5cqw);font-weight:800;font-variant-numeric:tabular-nums;border:1px dashed rgba(255,255,255,.3);background:rgba(0,0,0,.18)}
+  .sim-board span.on{background:var(--gold);color:#7a1d00;border:none}
+  .sim-board span.hit{background:var(--grad);color:#fff;box-shadow:0 0 0 2px #fff}
+  .sim-board span.new{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+  .sim-cnt{grid-area:ct;display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;text-align:center;font-size:max(11px,1.9cqw);line-height:1.25}
+  .sim-cnt div{background:rgba(0,0,0,.25);border-radius:8px;padding:.6cqh .4cqw}
+  .sim-cnt b{display:block;font-size:max(13px,2.7cqw);font-variant-numeric:tabular-nums}
+  .sim-ft{grid-area:ft;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:max(11px,1.8cqw);color:#ffdcc4}
+  .sim-ft button{padding:5px 12px;font-size:max(12px,1.9cqw);font-weight:700;color:#7a1d00;background:#ffd23f;border:none;white-space:nowrap}
+  .sim-ft button[hidden]{display:none}
+  @media (max-width:768px){
+    .player.is-sim{aspect-ratio:1/1.02}
+    .seg.mode{width:100%} .seg.mode button{flex:1;padding:10px 6px}
+    .sim{grid-template-columns:40% 1fr;gap:8px;padding:10px}
+    .sim-hd{flex-wrap:wrap;gap:0 8px} .sim-hd #simStatus{order:3;flex-basis:100%} .sim-next{margin-left:auto}
+    .sim{grid-template-areas:"hd hd" "gl ct" "bd bd" "ft ft";grid-template-rows:auto 1fr auto auto}
+    .sim-board{grid-template-columns:repeat(10,1fr);grid-template-rows:auto auto;gap:5px 3px}
+    .sim-board span{height:auto;width:100%}
+    .sim-cnt{grid-template-columns:1fr 1fr;align-content:center;gap:5px} .sim-cnt div:last-child{grid-column:1/-1}
+    .sim-big{width:24cqw;height:24cqw;margin:-12cqw 0 0 -12cqw;font-size:11cqw}
+  }
+  @media (prefers-reduced-motion:reduce){.sim-big.go,.sim-board span.new{animation:none}}
 </style>
 </head>
 <body>
@@ -431,10 +474,20 @@
     <div class="live-hd">
       <h2 class="h2i"><span class="onair" id="onair"><i></i>LIVE</span>Trực tiếp quay số Keno</h2>
       <a href="https://www.twitch.tv/quaysomothuong" target="_blank" rel="noopener">Mở trên Twitch ↗</a>
+      <div class="seg mode" id="liveMode" role="group" aria-label="Chế độ xem">
+        <button data-mode="live" aria-pressed="true">Xem trực tiếp</button><button data-mode="sim" aria-pressed="false">Trực tiếp giả lập</button>
+      </div>
     </div>
     <div class="live-grid">
       <div class="player">
         <iframe id="twitch" title="Trực tiếp quay số Keno" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <div class="sim" id="sim" hidden>
+          <div class="sim-hd"><b id="simId">Kỳ —</b><span id="simStatus" role="status">Đang tải…</span><span class="sim-next">Kỳ sau <b id="simNext">--:--</b></span></div>
+          <div class="sim-globe"><canvas id="simCv" aria-hidden="true"></canvas><div class="sim-big" id="simBig" aria-hidden="true"></div></div>
+          <div class="sim-board" id="simBoard"></div>
+          <div class="sim-cnt" id="simCnt"></div>
+          <div class="sim-ft"><span>Mô phỏng · số lấy từ vietlott.vn</span><button id="simBtn" type="button">Xem lại kỳ này</button></div>
+        </div>
       </div>
       <aside class="side">
         <div class="box">
@@ -454,7 +507,8 @@
         </div>
       </aside>
     </div>
-    <p class="muted small" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>quaysomothuong</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+    <p class="muted small" id="noteLive" style="margin:12px 0 0">Luồng phát trực tiếp từ kênh Twitch <b>quaysomothuong</b>. Khung phát tự tắt tiếng để tự phát được — bấm biểu tượng loa trong khung để nghe. Kết quả bên phải lấy từ vietlott.vn, thường có sau khi quay khoảng 1–2 phút. Ngoài giờ quay (sau 21:52 đến 06:08), kênh có thể phát lại hoặc màn hình chờ.</p>
+    <p class="muted small" id="noteSim" style="margin:12px 0 0" hidden>Đây là màn hình <b>mô phỏng</b>, không phải hình ảnh quay số thật của Vietlott. 20 số là kết quả chính thức lấy từ vietlott.vn nên màn quay bắt đầu khi đã có kết quả, thường sau giờ quay 1–3 phút. Vietlott không công bố thứ tự ra số, nên thứ tự bóng rơi ở đây là ngẫu nhiên.</p>
   </section>
 
   <section class="card" id="statSec" data-tab="live">
@@ -675,8 +729,10 @@ async function loadLatest(){
   try{
     const r = await fetch('/api/latest'); const j = await r.json();
     if (j.error) throw new Error(j.error);
-    const first = !latest, prevId = latest && latest.id; latest = j;
+    const first = !latest, prevId = latest && latest.id;
     if (j.serverTime) skew = j.serverTime - Date.now();
+    if (liveMode === 'sim' && prevId && prevId !== j.id && !document.hidden) await Sim.play(j);
+    latest = j;
     updateLive(prevId);
     $('#live').innerHTML = `<span class="dot"></span><span>Kỳ mới nhất <b>#${j.id}</b> · ${j.date}${j.time?' '+j.time:''}</span><span class="mini">${j.numbers.map(n=>`<span>${p2(n)}</span>`).join('')}</span>`;
     if (first && !$('#from').value) quick('last10');
@@ -690,6 +746,7 @@ async function loadLatest(){
 // ===== Khung Live =====
 const DRAW_MS = 8 * 60e3;
 let skew = 0, latestTimer = null;
+let liveMode = localStorage.getItem('keno.mode') === 'sim' ? 'sim' : 'live';  // 'live' = Twitch, 'sim' = giả lập
 const vnNow = () => new Date(Date.now() + skew + 7 * 3600e3);  // giờ VN (đọc bằng getUTC*)
 function vnTs(date, time){ // 'dd/mm/yyyy','HH:MM' -> timestamp
   const [d,m,y] = date.split('/').map(Number), [h,mi] = time.split(':').map(Number);
@@ -708,9 +765,11 @@ function isOnAir(){
   return mins >= 5*60+55 && mins <= 22*60;
 }
 function setupPlayer(){
-  const on = isOnAir();
-  $('#onair').classList.toggle('off', !on);
-  $('#onair').lastChild.textContent = on ? 'LIVE' : 'NGOÀI GIỜ';
+  const on = isOnAir(), sim = liveMode === 'sim';
+  $('#onair').classList.toggle('mock', sim);
+  $('#onair').classList.toggle('off', !on && !sim);
+  $('#onair').lastChild.textContent = sim ? 'MÔ PHỎNG' : on ? 'LIVE' : 'NGOÀI GIỜ';
+  if (sim) return;
   const f = $('#twitch');
   if (!f.src) f.src = `https://player.twitch.tv/?channel=quaysomothuong&parent=${encodeURIComponent(location.hostname)}&muted=true&autoplay=true`;
 }
@@ -731,6 +790,7 @@ function tick(){
     $('#bar').style.width = '100%';
   }
   setupPlayer();
+  Sim.tick(left);
 }
 setInterval(tick, 1000);
 
@@ -758,6 +818,150 @@ function updateLive(prevId){
   }
   tick();
 }
+// ===== Trực tiếp giả lập: lồng cầu + bảng 20 số, dùng kết quả chính thức =====
+const Sim = (() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STEP = reduce ? 250 : 800;              // ms cho mỗi bóng
+  const cv = $('#simCv'), cx = cv.getContext('2d');
+  let balls = [], spin = false, raf = 0, idleUntil = 0;
+  let run = 0, playing = false, cur = null, waiting = false, wake = null;
+
+  // --- lồng cầu (toạ độ trong hình tròn bán kính 1) ---
+  function fill(skip = []){
+    const out = new Set(skip); balls = [];
+    for (let n = 1; n <= 80; n++) if (!out.has(n)){
+      const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * .85;
+      balls.push({ n, x: r * Math.cos(a), y: r * Math.sin(a), vx: 0, vy: 0 });
+    }
+  }
+  const R = .096;
+  function step(){
+    for (const b of balls){
+      if (spin){ b.vx += -b.y * .006 + (Math.random() - .5) * .022; b.vy += b.x * .006 + (Math.random() - .5) * .022 - .0015; }
+      else b.vy += .0035;
+      b.vx *= .985; b.vy *= .985;
+      const v = Math.hypot(b.vx, b.vy); if (v > .07){ b.vx *= .07 / v; b.vy *= .07 / v; }
+      b.x += b.vx; b.y += b.vy;
+    }
+    for (let i = 0; i < balls.length; i++) for (let k = i + 1; k < balls.length; k++){
+      const a = balls[i], b = balls[k], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 >= 4 * R * R || d2 === 0) continue;
+      const d = Math.sqrt(d2), o = (2 * R - d) / 2, nx = dx / d, ny = dy / d;
+      a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+      const p = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      if (p > 0){ a.vx -= p * nx * .9; a.vy -= p * ny * .9; b.vx += p * nx * .9; b.vy += p * ny * .9; }
+    }
+    for (const b of balls){
+      const d = Math.hypot(b.x, b.y), m = 1 - R;
+      if (d > m){ const nx = b.x / d, ny = b.y / d, p = b.vx * nx + b.vy * ny; b.x = nx * m; b.y = ny * m; if (p > 0){ b.vx -= 1.6 * p * nx; b.vy -= 1.6 * p * ny; } }
+    }
+  }
+  function draw(){
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+    const S = Math.min(w, h) / 2 - 4 * dpr, X = w / 2, Y = h / 2;
+    cx.clearRect(0, 0, w, h);
+    cx.beginPath(); cx.arc(X, Y, S, 0, 6.283); cx.fillStyle = 'rgba(255,255,255,.1)'; cx.fill();
+    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `700 ${Math.max(7, S * R * 1.05)}px system-ui,sans-serif`;
+    for (const b of balls){
+      const x = X + b.x * S, y = Y + b.y * S;
+      cx.beginPath(); cx.arc(x, y, S * R * .97, 0, 6.283); cx.fillStyle = b.n > 40 ? '#ffb02e' : '#ffdf6b'; cx.fill();
+      cx.fillStyle = '#7a1d00'; cx.fillText(p2(b.n), x, y + S * .005);
+    }
+    cx.beginPath(); cx.arc(X, Y, S, 0, 6.283); cx.lineWidth = 3 * dpr; cx.strokeStyle = '#ffd23f'; cx.stroke();
+  }
+  function loop(){
+    raf = 0;
+    if (liveMode !== 'sim') return;
+    step(); draw();
+    if (spin || performance.now() < idleUntil) raf = requestAnimationFrame(loop);   // lắng xong thì dừng, đỡ tốn pin
+  }
+  function motion(on){
+    spin = on && !reduce; idleUntil = performance.now() + 4000;
+    if (reduce) for (let i = 0; i < 120; i++) step();
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  // --- bảng số ---
+  const mine = () => new Set(tickets.flatMap(t => t.nums));
+  function board(nums, newest){
+    const m = mine();
+    $('#simBoard').innerHTML = Array.from({ length: 20 }, (_, i) => {
+      const n = nums[i];
+      return n ? `<span class="on ${m.has(n) ? 'hit' : ''} ${i === newest ? 'new' : ''}">${p2(n)}</span>` : '<span></span>';
+    }).join('');
+    const even = nums.filter(n => n % 2 === 0).length, big = nums.filter(n => n > 40).length;
+    $('#simCnt').innerHTML = [['Chẵn', even], ['Lẻ', nums.length - even], ['Lớn', big], ['Nhỏ', nums.length - big], ['Tổng', nums.reduce((a, n) => a + n, 0)]]
+      .map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+  }
+  const status = t => { if ($('#simStatus').textContent !== t) $('#simStatus').textContent = t; };
+  const pause = ms => new Promise(r => { const t = setTimeout(done, ms); function done(){ clearTimeout(t); wake = null; r(); } wake = done; });
+  function stop(){ run++; playing = false; if (wake) wake(); }
+
+  function show(j){                               // hiện sẵn kết quả, không quay
+    cur = j; waiting = false;
+    $('#simBig').className = 'sim-big';
+    $('#simId').textContent = `Kỳ #${j.id}`;
+    const s = [...j.numbers].sort((a, b) => a - b);
+    board(s); fill(s); motion(false);
+    status(`Kết quả quay lúc ${j.time || ''} ${j.date}`.replace('  ', ' '));
+    $('#simBtn').hidden = false; $('#simBtn').textContent = 'Xem lại kỳ này';
+  }
+  async function play(j){                         // quay từng bóng; xong hoặc bị bỏ qua đều kết thúc bằng show()
+    stop(); const me = run; playing = true; waiting = false; cur = j;
+    const order = [...j.numbers];
+    for (let i = order.length - 1; i > 0; i--){ const k = Math.floor(Math.random() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
+    $('#simId').textContent = `Kỳ #${j.id}`;
+    $('#simBtn').hidden = false; $('#simBtn').textContent = 'Bỏ qua';
+    board([]); fill(); motion(true); status('Lồng cầu đang quay…');
+    await pause(reduce ? 200 : 1800);
+    const bigEl = $('#simBig'); bigEl.style.setProperty('--st', STEP * .95 + 'ms');
+    const m = mine();
+    for (let i = 0; i < 20 && me === run; i++){
+      const n = order[i];
+      status(`Bóng thứ ${i + 1}/20`);
+      balls = balls.filter(b => b.n !== n);
+      bigEl.textContent = p2(n); bigEl.className = 'sim-big' + (m.has(n) ? ' hit' : ''); void bigEl.offsetWidth; bigEl.classList.add('go');
+      await pause(STEP * .7);
+      if (me !== run) break;
+      board(order.slice(0, i + 1), i);
+      await pause(STEP * .3);
+    }
+    if (me === run) playing = false;
+    if (me === run || !playing) show(j);
+  }
+  function wait(id){                              // đã đến giờ quay, chờ kết quả chính thức
+    waiting = true; $('#simId').textContent = `Kỳ #${id}`;
+    board([]); fill(); motion(true);
+    $('#simBtn').hidden = true;
+    status('Đang quay, chờ kết quả từ vietlott.vn…');
+  }
+  function tick(left){
+    $('#simNext').textContent = left > 0 ? $('#countdown').textContent : 'đang quay';
+    if (liveMode !== 'sim' || playing || !latest) return;
+    if (left <= 0){
+      if (!waiting) wait(latest.next.id);
+      else if (left < -10 * 60e3 && spin){ motion(false); status('Chưa có kết quả từ vietlott.vn, vẫn đang chờ…'); }
+    } else if (!cur || cur.id !== latest.id || waiting) show(latest);
+  }
+  $('#simBtn').onclick = () => playing ? stop() : cur && play(cur);
+  return { play, stop, tick, reset(){ cur = null; waiting = false; }, get playing(){ return playing; } };
+})();
+
+function setLiveMode(m){
+  liveMode = m; localStorage.setItem('keno.mode', m);
+  const sim = m === 'sim', f = $('#twitch');
+  document.querySelectorAll('#liveMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('.player').classList.toggle('is-sim', sim);
+  $('#sim').hidden = !sim; f.hidden = sim;
+  if (sim) f.removeAttribute('src');              // tắt hẳn Twitch khi xem giả lập
+  $('.live-hd a').hidden = sim; $('#noteLive').hidden = sim; $('#noteSim').hidden = !sim;
+  Sim.stop(); Sim.reset();
+  setupPlayer(); tick();
+}
+document.querySelectorAll('#liveMode button').forEach(b => b.onclick = () => { if (b.dataset.mode !== liveMode) setLiveMode(b.dataset.mode); });
+
 function renderLiveMine(){
   if (!latest) return;
   const set = new Set(latest.numbers);
@@ -957,8 +1161,8 @@ mqMobile.addEventListener('change', applyMode);
 applyMode();
 setTab(sessionStorage.getItem('keno.tab') || 'play');
 renderTickets();
+setLiveMode(liveMode);
 loadLatest();
-setupPlayer();
 
 
 // ===== Thống kê Chẵn/Lẻ – Lớn/Nhỏ + 5 kỳ gần nhất =====
