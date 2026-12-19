@@ -68,6 +68,7 @@
   footer img{width:22px;vertical-align:middle;margin-right:6px;opacity:.8}
   .fb-follow{display:flex;width:max-content;max-width:100%;margin:0 auto 12px;align-items:center;gap:8px;background:#1877f2;color:#fff !important;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px}
   .fb-follow:hover{background:#166fe5}
+  #liveSec{scroll-margin-top:calc(var(--hh,80px) + 10px)}
   @media (max-width:760px){.hero-in{grid-template-columns:1fr}.hero-art{justify-self:center;max-width:320px}.hero-tt{width:110px;left:-10px}.hero-h{font-size:26px}}
   .wrap{max-width:1100px;margin:0 auto}
   main{padding:20px}
@@ -1394,10 +1395,21 @@ addEventListener('resize', applyMode);
 document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => setTab(b.dataset.t));
 mqMobile.addEventListener('change', applyMode);
 applyMode();
-setTab(sessionStorage.getItem('keno.tab') || 'play');
+// Link chia sẻ keno.com.vn/#live (hoặc #truc-tiep): mở thẳng khung xem trực tiếp
+const wantsLive = () => /^#(live|truc-tiep)$/i.test(location.hash);
+if (wantsLive()) liveMode = 'live';
+setTab(wantsLive() ? 'live' : (sessionStorage.getItem('keno.tab') || 'play'));
 renderTickets();
 setLiveMode(liveMode);
 loadLatest();
+function goLive(){
+  if (!wantsLive()) return;
+  if (liveMode !== 'live') setLiveMode('live');
+  if (mqMobile.matches) setTab('live');
+  else $('#liveSec').scrollIntoView({ block: 'start' });
+}
+addEventListener('hashchange', goLive);
+if (wantsLive() && !mqMobile.matches) addEventListener('load', goLive, { once: true });
 
 
 // ===== Thống kê Chẵn/Lẻ – Lớn/Nhỏ + 5 kỳ gần nhất =====
