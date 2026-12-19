@@ -288,10 +288,29 @@ function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json; charset=utf-8' };
+const SITE = 'https://keno.com.vn';   // tên miền chính: Google, ảnh chia sẻ và sitemap đều trỏ về đây
+const ALIAS = new Set(['dokeno.online', 'www.dokeno.online']);
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(':')[0].toLowerCase();
+  // Tên miền phụ: chuyển trang về tên miền chính (API vẫn trả lời để tab đang mở không bị lỗi)
+  if (ALIAS.has(host) && (req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api/')
+      && (url.pathname === '/' || /\.html$|^\/(robots\.txt|sitemap\.xml)$/.test(url.pathname))) {
+    res.writeHead(301, { Location: SITE + url.pathname + url.search, 'Cache-Control': 'public, max-age=86400' });
+    return res.end();
+  }
+  if (url.pathname === '/robots.txt') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+    return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  }
+  if (url.pathname === '/sitemap.xml') {
+    const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>always</changefreq><priority>1.0</priority></url>\n</urlset>\n`);
+  }
   try {
     if (url.pathname === '/api/latest') {
       const lt = await getLatest(url.searchParams.has('force'));
@@ -326,6 +345,7 @@ http.createServer(async (req, res) => {
     fs.readFile(fp, (err, buf) => {
       if (err) return send(res, 404, { error: 'Không tìm thấy' });
       const head = { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' };
+      if (/\.(png|jpg|svg|webmanifest)$/.test(fp)) head['Cache-Control'] = 'public, max-age=86400';
       if (fp.endsWith('.mp3')) {
         Object.assign(head, { 'Cache-Control': 'public, max-age=604800', 'Accept-Ranges': 'bytes' });
         const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');   // iPhone/Safari chỉ phát nhạc khi máy chủ trả được từng đoạn
