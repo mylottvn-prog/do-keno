@@ -6,9 +6,11 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const BASE = 'https://vietlott.vn';
-const REFERER = BASE + '/vi/trung-thuong/ket-qua-trung-thuong/winning-number-keno';
+// Từ 25/12/2026 vietlott.vn dùng website mới: kỳ mới nhất lấy ở API, các kỳ cũ lấy ở trang danh sách
+const LATEST_URL = BASE + '/api/lottery/results/keno';
+const LIST_URL = BASE + '/vi/san-pham/keno/ket-qua.html';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
-const PAGE_SIZE = 6;            // số kỳ mỗi trang trên vietlott.vn
+const PAGE_SIZE = 10;           // số kỳ mỗi trang trên vietlott.vn
 const DRAWS_PER_DAY = 119;      // 06:08 → 21:52, 8 phút/kỳ
 const MAX_RANGE = 100;
 const CACHE_FILE = path.join(__dirname, 'data', 'keno-cache.json');
@@ -32,77 +34,58 @@ function saveCache() {
   }, 1000);
 }
 
-// ---------- gọi AjaxPro của vietlott ----------
-let cookie = '';
-let renderInfo = null;
-async function ajax(cls, method, body) {
-  const res = await fetch(`${BASE}/ajaxpro/${cls}.ashx`, {
-    method: 'POST',
-    headers: {
-      'User-Agent': UA, Referer: REFERER, 'X-AjaxPro-Method': method,
-      'Content-Type': 'text/plain; charset=utf-8', ...(cookie ? { Cookie: cookie } : {}),
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
-  });
-  const sc = res.headers.getSetCookie?.() || [];
-  if (sc.length) cookie = sc.map(s => s.split(';')[0]).join('; ');
+// ---------- đọc dữ liệu từ vietlott.vn ----------
+async function get(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`vietlott.vn trả về HTTP ${res.status}`);
-  const j = JSON.parse(await res.text());
-  if (!j.value) throw new Error('Phản hồi không hợp lệ từ vietlott.vn');
-  return j.value;
-}
-async function getRenderInfo() {
-  if (!renderInfo) {
-    renderInfo = await ajax('Vietlott.Utility.WebEnvironments,Vietlott.Utility',
-      'ServerSideFrontEndCreateRenderInfo', { SiteId: 'main.frontend.vi' });
-    renderInfo.SiteLang = 'vi';
-  }
-  return renderInfo;
+  return res.text();
 }
 const pad7 = n => String(n).padStart(7, '0');
+const validNumbers = a => a.length === 20 && new Set(a).size === 20 && a.every(n => n >= 1 && n <= 80);
 
 function parseRows(html) {
   const out = [];
-  const rows = html.split(/<tr[\s>]/i).slice(1);
-  for (const r of rows) {
+  for (const r of html.split(/<tr[\s>]/i).slice(1)) {
     const idm = r.match(/#(\d{7})/);
-    const dm = r.match(/(\d{2}\/\d{2}\/\d{4})/);
-    const nums = [...r.matchAll(/class="bong_tron[^"]*">\s*(\d{1,2})\s*</g)].map(m => +m[1]);
-    if (idm && dm && nums.length === 20) out.push({ id: +idm[1], date: dm[1], numbers: nums });
+    const dm = r.match(/(\d{2})\.(\d{2})\.(\d{4})\s*-\s*(\d{2}):(\d{2})/);
+    const nums = [...r.matchAll(/class="kn-ball[^"]*">\s*(\d{1,2})\s*</g)].map(m => +m[1]);
+    if (idm && dm && validNumbers(nums)) {
+      out.push({ id: +idm[1], date: `${dm[1]}/${dm[2]}/${dm[3]}`, numbers: nums, mins: dm[4] * 60 + +dm[5] });
+    }
   }
   return out;
 }
 
-async function search({ drawNo = '', date = '', page = 0, total = 0 }) {
-  const ri = await getRenderInfo();
-  let v;
-  try {
-    v = await ajax('Vietlott.PlugIn.WebParts.GameKenoCompareWebPart,Vietlott.PlugIn.WebParts', 'ServerSideDrawResult', {
-      ORenderInfo: ri, GameId: '6', GameDrawNo: drawNo ? pad7(drawNo) : '', number: '', DrawDate: date,
-      ProcessType: 0, OddEven: 2, UpperLower: 2, PageIndex: page, TotalRow: total,
-    });
-  } catch (e) { renderInfo = null; throw e; }
-  if (v.Error) throw new Error(v.InfoMessage || 'Lỗi tra cứu');
-  const rows = parseRows(v.HtmlContent || '');
-  for (const d of rows) draws.set(d.id, d);
-  if (rows.length) saveCache();
-  return { rows, total: v.RetNumber || 0 };
+// Trang danh sách: 10 kỳ/trang, mới nhất trước, có kèm giờ quay
+let listTop = 0;                // kỳ đầu tiên ở trang 1
+async function listPage(page) {
+  const rows = parseRows(await get(page > 1 ? `${LIST_URL}?page=${page}` : LIST_URL));
+  if (!rows.length) throw new Error('Không đọc được danh sách kết quả trên vietlott.vn');
+  listTop = Math.max(listTop, rows[0].id + (page - 1) * PAGE_SIZE);
+  for (const { mins, ...d } of rows) {
+    draws.set(d.id, d);
+    // giờ quay cho biết kỳ này là kỳ thứ mấy trong ngày → suy ra kỳ đầu ngày
+    const pos = Math.round((mins - 360) / 8);
+    if (pos >= 1 && pos <= DRAWS_PER_DAY) days.set(d.date, { firstId: d.id - pos + 1 });
+  }
+  saveCache();
+  return rows;
+}
+async function apiLatest() {
+  const r = JSON.parse(await get(LATEST_URL)).lastResult;
+  const dm = String(r?.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const numbers = (r?.kq || []).map(Number);
+  if (!(+r?.ky > 0) || !dm || !validNumbers(numbers)) throw new Error('Phản hồi không hợp lệ từ vietlott.vn');
+  return { id: +r.ky, date: `${dm[3]}/${dm[2]}/${dm[1]}`, numbers };
 }
 
 // ---------- kỳ mới nhất ----------
-let latest = null, latestAt = 0, totalRows = 0, latestPromise = null, changedAt = 0;
+let latest = null, latestAt = 0, listAt = 0, latestPromise = null, changedAt = 0;
 // Đang trong lúc chờ kết quả? Các kỳ quay cách nhau 8 phút, từ 06:08 đến 21:52 (giờ VN).
 function awaitingDraw() {
   const now = Date.now(), day = (now + 7 * 3600e3) % 86400e3, start = 6 * 3600e3 + 8 * 60e3;
   if (day < start || day > 22 * 3600e3) return false;
   return changedAt < now - (day - start) % (8 * 60e3);   // chưa có kỳ mới kể từ giờ quay gần nhất
-}
-// Trang chủ vietlott.vn đăng kết quả sớm hơn trang tra cứu khoảng 1–2 phút
-async function homeRows() {
-  const res = await fetch(BASE + '/', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error(`vietlott.vn trả về HTTP ${res.status}`);
-  return parseRows(await res.text());
 }
 async function getLatest(force = false) {
   const hot = awaitingDraw();
@@ -110,10 +93,14 @@ async function getLatest(force = false) {
   if (latest && Date.now() - latestAt < (hot ? 4000 : force ? 8000 : 20000)) return latest;
   if (latestPromise) return latestPromise;
   latestPromise = (async () => {
-    const [list, home] = await Promise.allSettled([search({ page: 0 }), hot ? homeRows() : []]);
-    const rows = [...(list.value?.rows || []), ...(home.value || [])].sort((a, b) => b.id - a.id);
-    if (!rows.length) throw list.reason || new Error('Không đọc được kết quả từ vietlott.vn');
-    if (list.value) totalRows = list.value.total;
+    const api = await apiLatest().catch(e => { console.error('API kỳ mới nhất:', e.message); return null; });
+    let rows = api ? [api] : [];
+    // trang danh sách nặng hơn: chỉ đọc khi API lỗi, khi sang ngày mới (cần giờ quay) hoặc mỗi phút một lần
+    if (!api || !days.has(api.date) || Date.now() - listAt > 60e3) {
+      try { rows = rows.concat(await listPage(1)); listAt = Date.now(); }
+      catch (e) { if (!api) throw e; }
+    }
+    rows = rows.map(({ mins, ...d }) => d).sort((a, b) => b.id - a.id);
     latestAt = Date.now();
     if (!latest || rows[0].id > latest.id) {             // không bao giờ lùi về kỳ cũ hơn
       if (latest) changedAt = Date.now();
@@ -131,15 +118,13 @@ function vnToday() {
   return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
 }
 async function dayInfo(date) {
-  const today = date === vnToday();
-  const c = days.get(date);
-  if (c && (!today || latest == null || c.firstId + c.count - 1 >= latest.id || c._at > Date.now() - 20000)) return c;
-  const { rows, total } = await search({ date });
-  if (!rows.length) return null;
-  const info = { firstId: rows[0].id - total + 1, count: total };
-  if (today) info._at = Date.now();
-  days.set(date, info); saveCache();
-  return info;
+  if (days.has(date)) return days.get(date);
+  const known = [...draws.values()].filter(d => d.date === date).map(d => d.id);
+  if (known.length && listTop) await listPage(Math.max(1, Math.floor((listTop - known[0]) / PAGE_SIZE) + 1)).catch(() => {});
+  if (days.has(date)) return days.get(date);
+  // kỳ đầu ngày mà trang danh sách chưa cập nhật: tính nối tiếp từ ngày hôm trước
+  const prev = days.get(addDays(date, -1));
+  return prev ? { firstId: prev.firstId + DRAWS_PER_DAY } : null;
 }
 const timeOf = pos => { const m = 360 + 8 * pos; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 function addDays(date, n) {
@@ -158,10 +143,13 @@ async function getRange(from, to) {
   const lt = await getLatest();
   const pastIds = [];
   for (let id = from; id <= Math.min(to, lt.id); id++) if (!draws.has(id)) pastIds.push(id);
-  // tải theo trang (6 kỳ/trang), sau đó tra từng kỳ còn thiếu
-  const pages = [...new Set(pastIds.map(id => Math.floor((lt.id - id) / PAGE_SIZE)))];
-  await pool(pages, 4, p => search({ page: p, total: totalRows }).catch(() => {}));
-  await pool(pastIds.filter(id => !draws.has(id)), 4, id => search({ drawNo: id }).catch(() => {}));
+  // tải theo trang (10 kỳ/trang); lặp lại một lần nếu có kỳ mới làm các trang bị dồn đi
+  if (pastIds.length && !listTop) await listPage(1).catch(() => {});
+  for (let round = 0; round < 2; round++) {
+    const need = pastIds.filter(id => !draws.has(id));
+    const pages = [...new Set(need.map(id => Math.max(1, Math.floor((listTop - id) / PAGE_SIZE) + 1)))];
+    await pool(pages, 4, p => listPage(p).catch(() => {}));
+  }
 
   // giờ quay
   const dates = new Set();
@@ -194,7 +182,7 @@ async function getRange(from, to) {
 }
 
 // ---------- bảng cơ cấu trả thưởng (đọc từ vietlott.vn) ----------
-const PAYTABLE_URL = BASE + '/vi/choi/keno/gioi-thieu-san-pham-keno';
+const PAYTABLE_URL = BASE + '/vi/san-pham/keno.html';
 // Bảng dự phòng — chép từ trang trên, chỉ dùng khi không tải được vietlott.vn
 const DEFAULT_PAY = {
   10: { 10: '2 Tỷ*', 9: '150 tr', 8: '8 tr', 7: '710.000', 6: '80.000', 5: '20.000', 0: '10.000' },
@@ -224,20 +212,24 @@ function toPay(labels) {
   }
   return pay;
 }
+function moneyLabel(n) {
+  const short = (v, unit) => String(v).replace('.', ',') + unit;
+  return n >= 1e9 ? short(n / 1e9, ' Tỷ') : n >= 1e6 ? short(n / 1e6, ' tr') : String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+}
 function parsePaytable(html) {
-  const tm = html.match(/<table[^>]*CssTableKeno[^>]*>([\s\S]*?)<\/table>/i);
-  if (!tm) return null;
-  const rows = tm[1].split(/<tr[\s>]/i).slice(1).map(r =>
-    [...r.matchAll(/<(t[hd])[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(c => c[2].replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim()));
-  if (rows.length < 2) return null;
-  const levels = rows[0].slice(1).map(Number);              // 10..1
-  if (levels.length !== 10 || levels.some(n => !(n >= 1 && n <= 10))) return null;
+  // mỗi bậc một bảng: <div id="kn-p10"> … <td>Trúng 09 trong 20 số</td><td>…</td><td>150.000.000đ</td>
+  const text = html.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
   const labels = {};
-  for (const l of levels) labels[l] = {};
-  for (const r of rows.slice(1)) {
-    const match = Number(r[0]);
-    if (!(match >= 0 && match <= 10)) continue;
-    r.slice(1).forEach((cell, i) => { if (cell) labels[levels[i]][match] = cell; });
+  for (let l = 1; l <= 10; l++) {
+    const part = text.split(new RegExp(`id="kn-p${l}"`))[1]?.split('</table>')[0];
+    if (!part) return null;
+    labels[l] = {};
+    for (const r of part.split(/<tr[\s>]/i).slice(1)) {
+      const mt = r.match(/Trúng\s+(\d{1,2})\s+trong/i), val = r.match(/([\d.]+)\s*(?:đ|VNĐ)[^<]*<\/td>/i);
+      if (mt && val) labels[l][+mt[1]] = moneyLabel(+val[1].replace(/\./g, ''));
+    }
+    // giải cao nhất bậc 8–10 có thể bị chia khi nhiều người trúng: không lấy số đã chia làm mức thưởng
+    if (l >= 8 && labels[l][l]) labels[l][l] = moneyLabel(Math.max(parseMoney(labels[l][l]), parseMoney(DEFAULT_PAY[l][l]))) + ' *';
   }
   // kiểm tra hợp lệ: đủ 10 bậc, mọi ô đều đọc được thành số tiền, trùng hết số luôn có thưởng
   for (let l = 1; l <= 10; l++) {
@@ -250,8 +242,7 @@ let paytable = null, paytableAt = 0;
 async function getPaytable() {
   if (paytable && Date.now() - paytableAt < 6 * 3600e3) return paytable;
   try {
-    const res = await fetch(PAYTABLE_URL, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
-    const labels = parsePaytable(await res.text());
+    const labels = parsePaytable(await get(PAYTABLE_URL));
     if (!labels) throw new Error('Không đọc được bảng trả thưởng trên trang Vietlott');
     paytable = { source: 'vietlott', url: PAYTABLE_URL, fetchedAt: new Date().toISOString(), labels, pay: toPay(labels) };
     paytableAt = Date.now();

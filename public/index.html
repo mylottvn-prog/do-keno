@@ -857,6 +857,8 @@ function updateLive(prevId){
   const j = latest;
   $('#nextId').textContent = j.next ? '#' + j.next.id : '—';
   $('#nextAt').textContent = j.next && j.next.time ? `Dự kiến quay lúc ${j.next.time} · ${j.next.date}` : '';
+  // quá 10 phút sau giờ quay vẫn chưa có: do vietlott.vn chưa đăng, không phải trang lỗi
+  if (nextTs() && Date.now() + skew - nextTs() > 600e3) $('#nextAt').textContent += ' — vietlott.vn đang chậm đăng kết quả, trang sẽ tự cập nhật';
   $('#lastId').textContent = `#${j.id}`;
   const isNew = prevId && prevId !== j.id;
   const mine = new Set(tickets.flatMap(t => t.nums));
